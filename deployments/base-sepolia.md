@@ -18,3 +18,11 @@ Mocks are testnet stand-ins, not issuer-backed securities. Do not use them on ma
 The faucet drips 10 of each mock to a given address at most once every 24 hours, and was funded with 100,000 of each mock.
 
 Fees for hauls created with the current factory settings: 0.25% platform fee (paid in haul tokens to the factory owner) plus a creator fee of up to 1% (default 0.5%). Redeem is free. Minting can be paused by the factory owner; redeem cannot.
+
+## Demo haul
+
+| Haul | Address | Explorer |
+| --- | --- | --- |
+| Mag 5 (MAG5) | `0x6003737a792e64Aa2526a9935810E8fE1fD3260B` | [Basescan](https://sepolia.basescan.org/address/0x6003737a792e64Aa2526a9935810E8fE1fD3260B) |
+
+Created 21 November 2026. Weights at last published NAV: 25% NVDAc, 25% AAPLc, 20% MSFTc, 20% GOOGLc, 10% TSLAc. The deployer minted 100 haul tokens (gross) as a demo. Creator fee 0.5%, platform fee 0.25%, horizon 3Y, min buy $20.
