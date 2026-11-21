@@ -65,7 +65,7 @@ const DRAFT = {
     "A capex pause or export controls would hit the semiconductor sleeve first. This haul is concentrated in one theme.",
   horizon: "3y+" as const,
   feeBps: 50,
-  minBuy: 20,
+  minBuy: 5,
 };
 
 
@@ -477,7 +477,7 @@ export function Create() {
           <div>
             <div className="label">Minimum buy (USD)</div>
             <div className="seg mt-2 w-full" role="group" aria-label="Minimum buy">
-              {[20, 25, 50, 100].map((n) => (
+              {[5, 10, 25, 50, 100].map((n) => (
                 <button
                   key={n}
                   type="button"

@@ -64,7 +64,7 @@ export const ASSET_GROUPS: { id: MockGroup; label: string }[] = [
 
 export const PLATFORM_FEE_BPS = 25;
 export const DEFAULT_CREATOR_FEE_BPS = 50;
-export const DEFAULT_MIN_BUY_USD = 20;
+export const DEFAULT_MIN_BUY_USD = 5;
 
 export const X_URL = "https://x.com/hack_sometimes";
 export const GITHUB_URL = "https://github.com/zer0plugyut-afk/haul";
