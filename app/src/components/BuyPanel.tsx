@@ -1,0 +1,174 @@
+import { useMemo, useState } from "react";
+import { formatUnits, parseUnits } from "viem";
+import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
+import { haulAbi, mockStockAbi } from "../abi";
+import { DEFAULT_MIN_BUY_USD, EXPLORER, PLATFORM_FEE_BPS } from "../contracts";
+import { isEligible } from "../lib/eligibility";
+import { feePct, usd } from "../lib/format";
+import { ConnectButton } from "./ConnectButton";
+
+export function BuyPanel({
+  haul,
+  name,
+  creatorFeeBps,
+  minMint,
+  tokens,
+  symbols,
+  paused,
+}: {
+  haul: `0x${string}`;
+  name: string;
+  creatorFeeBps: number;
+  minMint: bigint;
+  tokens: `0x${string}`[];
+  symbols: string[];
+  paused: boolean;
+}) {
+  const { address } = useAccount();
+  const [usdIn, setUsdIn] = useState(String(DEFAULT_MIN_BUY_USD));
+  const [mode, setMode] = useState<"buy" | "sell">("buy");
+  const [step, setStep] = useState("");
+  const gross = useMemo(() => {
+    const n = Number(usdIn);
+    if (!Number.isFinite(n) || n <= 0) return 0n;
+    try {
+      return parseUnits(n.toFixed(2), 18);
+    } catch {
+      return 0n;
+    }
+  }, [usdIn]);
+
+  const previewQ = useReadContract({
+    address: haul,
+    abi: haulAbi,
+    functionName: "previewMint",
+    args: [gross || 1n],
+  });
+  const balQ = useReadContract({
+    address: haul,
+    abi: haulAbi,
+    functionName: "balanceOf",
+    args: address ? [address] : undefined,
+    query: { enabled: !!address },
+  });
+
+  const preview = previewQ.data as readonly [bigint, bigint, bigint, readonly bigint[]] | undefined;
+  const needed = preview?.[3] ?? [];
+  const userOut = preview?.[0] ?? 0n;
+  const creatorFee = preview?.[1] ?? 0n;
+  const platformFee = preview?.[2] ?? 0n;
+  const haulBal = balQ.data ?? 0n;
+  const eligible = isEligible();
+  const minUsd = Number(formatUnits(minMint || 0n, 18));
+
+  const { writeContractAsync, data: hash, isPending, error } = useWriteContract();
+  const wait = useWaitForTransactionReceipt({ hash });
+
+  const buy = async () => {
+    if (!address || !gross) return;
+    try {
+      for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i]!;
+        const amount = needed[i] ?? 0n;
+        setStep(`Approve ${symbols[i] ?? "token"}`);
+        await writeContractAsync({ address: token, abi: mockStockAbi, functionName: "approve", args: [haul, amount] });
+      }
+      setStep("Minting haul");
+      await writeContractAsync({ address: haul, abi: haulAbi, functionName: "mint", args: [gross] });
+      setStep("Done");
+    } catch (e) {
+      setStep(e instanceof Error ? e.message : "Transaction failed");
+    }
+  };
+
+  const sell = async () => {
+    if (!address || haulBal === 0n) return;
+    try {
+      setStep("Redeeming");
+      await writeContractAsync({ address: haul, abi: haulAbi, functionName: "redeem", args: [haulBal] });
+      setStep("Done");
+    } catch (e) {
+      setStep(e instanceof Error ? e.message : "Transaction failed");
+    }
+  };
+
+  return (
+    <div className="card card-pad space-y-4">
+      <div className="seg w-full">
+        <button type="button" className="seg-item flex-1" aria-selected={mode === "buy"} onClick={() => setMode("buy")}>
+          Buy
+        </button>
+        <button type="button" className="seg-item flex-1" aria-selected={mode === "sell"} onClick={() => setMode("sell")}>
+          Sell
+        </button>
+      </div>
+
+      {mode === "buy" ? (
+        <>
+          <label className="block space-y-1.5">
+            <span className="label">Amount (USD of haul tokens)</span>
+            <input className="field num" inputMode="decimal" value={usdIn} onChange={(e) => setUsdIn(e.target.value)} />
+          </label>
+          <p className="fine">
+            Min buy {usd(minUsd || DEFAULT_MIN_BUY_USD)} · creator fee {feePct(creatorFeeBps)} + {feePct(PLATFORM_FEE_BPS)} platform fee on
+            buys · selling is free.
+          </p>
+          {gross > 0n && (
+            <ul className="fine space-y-1">
+              {symbols.map((s, i) => (
+                <li key={s} className="flex justify-between">
+                  <span>{s}</span>
+                  <span className="num">{needed[i] != null ? formatUnits(needed[i]!, 8) : "—"}</span>
+                </li>
+              ))}
+              <li className="flex justify-between pt-1">
+                <span>You receive</span>
+                <span className="num">
+                  {formatUnits(userOut, 18)} {name}
+                </span>
+              </li>
+              <li className="flex justify-between">
+                <span>Fees (in haul tokens)</span>
+                <span className="num">{formatUnits(creatorFee + platformFee, 18)}</span>
+              </li>
+            </ul>
+          )}
+          {paused && <p className="callout callout-warn">Minting is paused on this haul. Redeeming still works.</p>}
+          {!eligible && <p className="callout callout-warn">Minting is only available to eligible non-US persons.</p>}
+          {!address ? (
+            <ConnectButton />
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary w-full"
+              disabled={!eligible || paused || isPending || wait.isLoading || gross < minMint}
+              onClick={buy}
+            >
+              {isPending || wait.isLoading ? "Confirm in wallet…" : `Buy ${name}`}
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="text-sm">
+            You hold <span className="num font-medium">{formatUnits(haulBal, 18)}</span> {name}. Selling is free — you get your share of every
+            underlying stock back.
+          </p>
+          {!address ? (
+            <ConnectButton />
+          ) : (
+            <button type="button" className="btn btn-primary w-full" disabled={haulBal === 0n || isPending || wait.isLoading} onClick={sell}>
+              {isPending || wait.isLoading ? "Confirm in wallet…" : "Redeem all"}
+            </button>
+          )}
+        </>
+      )}
+      {hash && (
+        <a className="fine text-[var(--accent-fg)] underline" href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
+          View transaction
+        </a>
+      )}
+      {(step || error) && <p className="fine">{step || error?.message}</p>}
+    </div>
+  );
+}

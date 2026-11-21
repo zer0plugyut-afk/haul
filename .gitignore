@@ -16,3 +16,7 @@ app/.env.local
 # os
 .DS_Store
 *.log
+
+app/.cache/
+broadcast/**/*.lock
+broadcast/**/*.recovery.lock

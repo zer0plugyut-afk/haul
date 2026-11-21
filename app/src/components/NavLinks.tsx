@@ -1,0 +1,84 @@
+import { Link, useLocation } from "react-router-dom";
+import { DISCLAIMER, GITHUB_URL, X_URL } from "../contracts";
+import { Icon } from "./Icons";
+import { Logo } from "./Logo";
+
+const LINKS = [
+  { href: "/explore", label: "Explore", short: "Explore", match: ["/explore", "/h"] },
+  { href: "/create", label: "Create", short: "Create", match: ["/create"] },
+  { href: "/portfolio", label: "Portfolio", short: "Hauls", match: ["/portfolio"] },
+];
+
+const LEARN = [
+  { href: "/thesis", label: "Thesis", match: ["/thesis"] },
+  { href: "/docs", label: "Docs", match: ["/docs"] },
+  { href: "/risk", label: "Risks", match: ["/risk"] },
+  { href: "/terms", label: "Terms", match: ["/terms"] },
+];
+
+const isOn = (path: string, match: string[]) => match.some((m) => path === m || path.startsWith(`${m}/`));
+
+export function HeaderNav() {
+  const path = useLocation().pathname;
+  return (
+    <div className="hidden items-center gap-0.5 md:flex xl:hidden">
+      {LINKS.map((l) => (
+        <Link key={l.href} to={l.href} aria-current={isOn(path, l.match) ? "page" : undefined} className="app-nav-link">
+          {l.label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+export function SideNav() {
+  const path = useLocation().pathname;
+  return (
+    <aside className="app-side">
+      <div className="px-2 pb-5">
+        <Logo />
+      </div>
+      <nav aria-label="Sections" className="side-nav">
+        {LINKS.map((l) => (
+          <Link key={l.href} to={l.href} aria-current={isOn(path, l.match) ? "page" : undefined} className="side-link">
+            <Icon name={l.href} />
+            {l.label}
+          </Link>
+        ))}
+        <div className="side-group">Learn</div>
+        {LEARN.map((l) => (
+          <Link key={l.href} to={l.href} aria-current={isOn(path, l.match) ? "page" : undefined} className="side-link">
+            <Icon name={l.href} />
+            {l.label}
+          </Link>
+        ))}
+        <a href={X_URL} target="_blank" rel="noopener noreferrer" className="side-link">
+          <Icon name="x" />
+          X
+        </a>
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="side-link">
+          <Icon name="github" />
+          GitHub
+        </a>
+      </nav>
+      <p className="side-foot">{DISCLAIMER}</p>
+    </aside>
+  );
+}
+
+export function MobileTabs() {
+  const path = useLocation().pathname;
+  return (
+    <nav aria-label="Sections" className="tabbar">
+      {LINKS.map((l) => {
+        const on = isOn(path, l.match);
+        return (
+          <Link key={l.href} to={l.href} aria-current={on ? "page" : undefined} className="tab">
+            <Icon name={l.href} size={20} />
+            {l.short}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
