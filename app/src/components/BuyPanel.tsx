@@ -17,6 +17,7 @@ import { friendlyError } from "../lib/errors";
 import { feePct, usd } from "../lib/format";
 import { ConnectButton } from "./ConnectButton";
 import { TxAlert } from "./TxAlert";
+import { Faucet } from "kubai-icons-react";
 import { TokenLogo, UsdcLogo } from "./StockLogo";
 
 export function BuyPanel({
@@ -180,6 +181,18 @@ export function BuyPanel({
                     Your balance {Number(formatUnits(usdcBal, USDC_DECIMALS)).toLocaleString()} USDC
                     {usdcNeeded > 0n ? ` · quote ${Number(formatUnits(usdcNeeded, USDC_DECIMALS)).toFixed(2)} USDC` : ""}
                   </p>
+                )}
+                <a
+                  href="https://faucet.circle.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`mt-2 inline-flex items-center gap-1.5 font-semibold text-[var(--accent-fg)] hover:underline ${!address || usdcBal === 0n ? "rounded-full bg-white px-3 py-1.5 ring-1 ring-[var(--border)]" : ""}`}
+                >
+                  <Faucet size={16} variant="color" trigger="parent" />
+                  Get test USDC
+                </a>
+                {(!address || usdcBal === 0n) && (
+                  <p className="mt-1 text-[var(--muted-foreground)]">Open Circle’s faucet and pick Base Sepolia.</p>
                 )}
               </div>
             </div>
