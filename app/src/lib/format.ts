@@ -29,7 +29,11 @@ export function feePct(bps: number): string {
   return `${(bps / 100).toFixed(bps % 100 === 0 ? 1 : 2).replace(/\.0$/, ".0")}%`.replace(/(\.\d)0%$/, "$1%");
 }
 
-export function horizonLabel(years: number): string {
+export function horizonLabel(years: number, ui?: "3m" | "1y" | "3y+"): string {
+  if (ui === "3m") return "3 months";
+  if (ui === "1y") return "1 year";
+  if (ui === "3y+") return "3 years +";
+  if (years === 0) return "3 months";
   return years ? `${years}Y` : "—";
 }
 

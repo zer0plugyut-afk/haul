@@ -5,9 +5,7 @@ import { haulAbi, haulFactoryAbi } from "../abi";
 import { BuyPanel } from "../components/BuyPanel";
 import { ConnectButton } from "../components/ConnectButton";
 import { FaucetButton } from "../components/FaucetButton";
-import { FACTORY_ADDRESS, MOCKS, MOCK_SYMBOLS, type MockSymbol } from "../contracts";
-
-const MOCK_BY_ADDR = Object.fromEntries(MOCK_SYMBOLS.map((s) => [MOCKS[s].toLowerCase(), s])) as Record<string, MockSymbol>;
+import { FACTORY_ADDRESS, mockOf } from "../contracts";
 
 export function Portfolio() {
   const { address } = useAccount();
@@ -72,7 +70,7 @@ export function Portfolio() {
               creatorFeeBps={r.fee}
               minMint={r.minMint}
               tokens={r.tokens}
-              symbols={r.tokens.map((t) => MOCK_BY_ADDR[t.toLowerCase()] ?? t.slice(0, 6))}
+              symbols={r.tokens.map((t) => mockOf(t)?.symbol ?? t.slice(0, 6))}
               paused={r.paused}
             />
           </div>

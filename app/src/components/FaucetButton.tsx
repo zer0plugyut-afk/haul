@@ -2,13 +2,15 @@ import { useState } from "react";
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { faucetAbi } from "../abi";
 import { FAUCET_ADDRESS } from "../contracts";
+import { friendlyError } from "../lib/errors";
 import { ConnectButton } from "./ConnectButton";
+import { TxAlert } from "./TxAlert";
 
 export function FaucetButton({ className = "" }: { className?: string }) {
   const { address } = useAccount();
-  const { writeContractAsync, data: hash, isPending, error } = useWriteContract();
+  const { writeContractAsync, data: hash, isPending } = useWriteContract();
   const wait = useWaitForTransactionReceipt({ hash });
-  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
 
   if (!address) return <ConnectButton />;
 
@@ -19,17 +21,19 @@ export function FaucetButton({ className = "" }: { className?: string }) {
         className="btn btn-ghost"
         disabled={isPending || wait.isLoading}
         onClick={async () => {
-          setMsg("");
+          setErr("");
           try {
             await writeContractAsync({ address: FAUCET_ADDRESS, abi: faucetAbi, functionName: "drip" });
           } catch (e) {
-            setMsg(e instanceof Error ? e.message : "Faucet failed");
+            setErr(friendlyError(e));
           }
         }}
       >
         {isPending || wait.isLoading ? "Dripping…" : wait.isSuccess ? "Test tokens received" : "Get test stocks"}
       </button>
-      {(msg || error) && <p className="fine mt-2 text-loss">{msg || error?.message}</p>}
+      <div className="mt-2">
+        <TxAlert message={err} onDismiss={() => setErr("")} />
+      </div>
     </div>
   );
 }

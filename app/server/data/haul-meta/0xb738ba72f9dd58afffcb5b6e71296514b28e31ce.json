@@ -1,0 +1,16 @@
+{
+  "address": "0xb738ba72f9dd58afffcb5b6e71296514b28e31ce",
+  "name": "EV & Energy",
+  "symbol": "WATTS",
+  "tagline": "The power and silicon behind electric transport.",
+  "thesis": "Electric transport is a power-and-silicon problem as much as a car problem. Tesla is the demand story; Exxon is the cash-flow ballast and a reminder that molecules still move the world; Broadcom and AMD supply the chips in the vehicles, the chargers and the grid software around them. A three-year-plus haul, not a trade on next quarter's deliveries.",
+  "risks": "EV demand is cyclical and policy-sensitive. Oil prices can swamp the XOM sleeve either way. Chip names in this haul also trade on the AI cycle, which is a different risk entirely.",
+  "why": {
+    "TSLAc": "The volume EV franchise and a growing energy-storage book.",
+    "XOMc": "A cash-flow offset if the energy transition is slower than hoped.",
+    "AVGOc": "Silicon and networking inside vehicles and the data centers that train them.",
+    "AMDc": "Compute for auto, industrial and the same AI buildout."
+  },
+  "horizon": "3y+",
+  "updatedAt": "2026-11-21T19:00:00Z"
+}

@@ -20,3 +20,6 @@ app/.env.local
 app/.cache/
 broadcast/**/*.lock
 broadcast/**/*.recovery.lock
+
+# foundry broadcast (tx artifacts; addresses live in deployments/)
+broadcast/

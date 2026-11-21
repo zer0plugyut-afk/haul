@@ -1,217 +1,562 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { parseUnits } from "viem";
-import { useAccount, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import { haulFactoryAbi } from "../abi";
+import { useAccount, usePublicClient, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
+import { ArrowRight, BadgePercent, CircleCheck, CirclePlus } from "kubai-icons-react";
+import { haulAbi, haulFactoryAbi, haulZapperAbi, mockStockAbi } from "../abi";
 import { BacktestView } from "../components/BacktestView";
 import { ConnectButton } from "../components/ConnectButton";
 import { FaucetButton } from "../components/FaucetButton";
+import { Field } from "../components/Field";
+import { Select } from "../components/Select";
 import { StockLogo } from "../components/StockLogo";
+import { TxAlert } from "../components/TxAlert";
 import {
+  ASSET_GROUPS,
   DEFAULT_CREATOR_FEE_BPS,
   DEFAULT_MIN_BUY_USD,
   FACTORY_ADDRESS,
-  MOCKS,
-  MOCK_SYMBOLS,
+  MOCK_LIST,
+  PLATFORM_FEE_BPS,
+  USDC_SEPOLIA,
+  ZAPPER_ADDRESS,
   type MockSymbol,
+  type MockToken,
 } from "../contracts";
 import { fetchBacktest, fetchStocks, underlyingTicker, type Backtest, type Stock } from "../lib/api";
 import { isEligible } from "../lib/eligibility";
-import { usd } from "../lib/format";
+import { friendlyError } from "../lib/errors";
+import { feePct, usd } from "../lib/format";
+import {
+  HORIZON_LABEL,
+  HORIZONS,
+  LIMITS,
+  horizonOnChain,
+  saveMeta,
+  type Horizon,
+} from "../lib/meta";
 
-type Pick = { symbol: MockSymbol; weight: number };
+const STEPS = ["Assets", "Thesis", "Fee", "Publish"] as const;
+type PickItem = { symbol: MockSymbol; weight: number };
+
+function evenSplit(ids: MockSymbol[]): PickItem[] {
+  const n = ids.length;
+  if (!n) return [];
+  const base = Math.floor(100 / n);
+  let rest = 100 - base * n;
+  return ids.map((symbol) => ({ symbol, weight: base + (rest-- > 0 ? 1 : 0) }));
+}
 
 export function Create() {
   const nav = useNavigate();
   const { address } = useAccount();
+  const client = usePublicClient();
   const stocks = useQuery({ queryKey: ["stocks"], queryFn: fetchStocks, staleTime: 60_000 });
-  const [q, setQ] = useState("");
-  const [picks, setPicks] = useState<Pick[]>([
+  const bySym = useMemo(() => new Map((stocks.data ?? []).map((s) => [s.symbol, s])), [stocks.data]);
+
+  const [step, setStep] = useState(0);
+  const stepsRef = useRef<HTMLOListElement>(null);
+  const shownStep = useRef(step);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stepsRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [step]);
+
+  const [picks, setPicks] = useState<PickItem[]>([
     { symbol: "NVDAc", weight: 25 },
     { symbol: "AAPLc", weight: 25 },
     { symbol: "MSFTc", weight: 20 },
     { symbol: "GOOGLc", weight: 20 },
     { symbol: "TSLAc", weight: 10 },
   ]);
-  const [name, setName] = useState("Mag 5");
-  const [symbol, setSymbol] = useState("MAG5");
-  const [tagline, setTagline] = useState("A concentrated mega-cap haul of the names everyone already watches.");
-  const [horizon, setHorizon] = useState<1 | 3 | 5>(3);
+  const [name, setName] = useState("");
+  const [symbol, setSymbol] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [thesis, setThesis] = useState("");
+  const [risks, setRisks] = useState("");
+  const [why, setWhy] = useState<Record<string, string>>({});
+  const [horizon, setHorizon] = useState<Horizon | null>(null);
   const [minBuy, setMinBuy] = useState(DEFAULT_MIN_BUY_USD);
   const [feeBps, setFeeBps] = useState(DEFAULT_CREATOR_FEE_BPS);
+  const [pay, setPay] = useState<"usdc" | "stocks">("usdc");
   const [bt, setBt] = useState<Backtest | null>(null);
   const [loadingBt, setLoadingBt] = useState(false);
   const [err, setErr] = useState("");
+  const [accept, setAccept] = useState(false);
+
   const { writeContractAsync, data: hash, isPending } = useWriteContract();
   const wait = useWaitForTransactionReceipt({ hash });
 
-  const catalog = (stocks.data ?? []).filter((s) => MOCK_SYMBOLS.includes(s.symbol as MockSymbol));
-  const filtered = catalog.filter((s) => {
-    const t = q.toLowerCase();
-    return !t || s.symbol.toLowerCase().includes(t) || s.name.toLowerCase().includes(t);
-  });
-
   const totalW = picks.reduce((s, p) => s + p.weight, 0);
-  const canMint = picks.length >= 2 && picks.length <= 6 && Math.abs(totalW - 100) < 0.05 && name && symbol && isEligible();
+  const canAssets = picks.length >= 2 && picks.length <= 6 && totalW === 100;
+  const catalog = MOCK_LIST;
+
+  const textErrors = useMemo(() => {
+    const e: string[] = [];
+    const req = (value: string, label: string, max: number) => {
+      if (!value.trim()) e.push(`${label} is required.`);
+      else if (value.trim().length > max) e.push(`${label}: ${max} characters max.`);
+    };
+    req(name, "Name", LIMITS.name);
+    req(symbol, "Symbol", LIMITS.symbol);
+    req(tagline, "Tagline", LIMITS.tagline);
+    req(thesis, "Thesis", LIMITS.thesis);
+    req(risks, "Risks", LIMITS.risks);
+    if (!horizon) e.push("Pick a time horizon.");
+    for (const p of picks) {
+      const w = (why[p.symbol] ?? "").trim();
+      if (!w) e.push(`Say why ${p.symbol} is in.`);
+      else if (w.length > LIMITS.why) e.push(`Why ${p.symbol}: ${LIMITS.why} characters max.`);
+    }
+    return e;
+  }, [name, symbol, tagline, thesis, risks, horizon, picks, why]);
+  const canThesis = textErrors.length === 0;
+
+  const toggle = (m: MockToken) => {
+    setPicks((cur) => {
+      if (cur.some((p) => p.symbol === m.symbol)) return evenSplit(cur.filter((p) => p.symbol !== m.symbol).map((p) => p.symbol));
+      if (cur.length >= 6) return cur;
+      return evenSplit([...cur.map((p) => p.symbol), m.symbol]);
+    });
+  };
+  const setWeight = (sym: MockSymbol, weight: number) => {
+    setPicks((cur) => cur.map((p) => (p.symbol === sym ? { ...p, weight } : p)));
+  };
 
   const runPreview = async () => {
+    if (!canAssets) return;
     setLoadingBt(true);
-    setErr("");
     try {
-      const data = await fetchBacktest(
-        picks.map((p) => ({ ticker: underlyingTicker(p.symbol), weight: p.weight / totalW })),
-      );
+      const data = await fetchBacktest(picks.map((p) => ({ ticker: underlyingTicker(p.symbol), weight: p.weight / totalW })));
       setBt(data);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Backtest failed");
+      setErr(friendlyError(e));
     } finally {
       setLoadingBt(false);
     }
   };
 
-  const units = useMemo(() => {
-    const bySym = new Map((stocks.data ?? []).map((s) => [s.symbol, s]));
-    return picks.map((p) => {
+  useEffect(() => {
+    if (canAssets) void runPreview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picks.map((p) => `${p.symbol}:${p.weight}`).join(",")]);
+
+  const unitsFor = (list: PickItem[]) =>
+    list.map((p) => {
       const nav = bySym.get(p.symbol)?.nav_price || 0;
       if (!nav) return 1n;
-      const raw = (p.weight / 100) * 1e8 / nav;
-      return BigInt(Math.max(1, Math.round(raw)));
+      return BigInt(Math.max(1, Math.round((p.weight / 100) * 1e8 / nav)));
     });
-  }, [picks, stocks.data]);
 
-  const create = async () => {
+  const publish = async () => {
+    if (!address || !canAssets || !canThesis || !horizon || !isEligible()) return;
+    if (picks.some((p) => !bySym.get(p.symbol)?.nav_price)) {
+      setErr("Prices haven't loaded for every name yet. Wait a moment and try again.");
+      return;
+    }
     setErr("");
-    if (!address || !canMint) return;
     try {
-      const tokens = picks.map((p) => MOCKS[p.symbol] as `0x${string}`);
-      const tx = await writeContractAsync({
+      if (!client) throw new Error("No client");
+      const tokens = picks.map((p) => catalog.find((m) => m.symbol === p.symbol)!.sepolia);
+      const units = unitsFor(picks);
+      const createHash = await writeContractAsync({
         address: FACTORY_ADDRESS,
         abi: haulFactoryAbi,
         functionName: "createHaul",
-        args: [name, symbol, tagline, tokens, units, feeBps, parseUnits(String(minBuy), 18), horizon],
+        args: [name, symbol.toUpperCase(), tagline, tokens, units, feeBps, parseUnits(String(minBuy), 18), horizonOnChain(horizon)],
       });
-      void tx;
+      await client.waitForTransactionReceipt({ hash: createHash });
+      const created = (await client.readContract({
+        address: FACTORY_ADDRESS,
+        abi: haulFactoryAbi,
+        functionName: "creatorHauls",
+        args: [address],
+      })) as `0x${string}`[];
+      const haul = created.at(-1);
+      if (!haul) {
+        nav("/explore");
+        return;
+      }
+      try {
+        await saveMeta({
+          address: haul.toLowerCase(),
+          name: name.trim(),
+          symbol: symbol.trim().toUpperCase(),
+          tagline: tagline.trim(),
+          thesis: thesis.trim(),
+          risks: risks.trim(),
+          why: Object.fromEntries(picks.map((p) => [p.symbol, (why[p.symbol] ?? "").trim()])),
+          horizon,
+        });
+      } catch (e) {
+        console.error("[haul]", e);
+      }
+      const gross = parseUnits(String(Math.max(minBuy, DEFAULT_MIN_BUY_USD)), 18);
+      try {
+        if (pay === "usdc") {
+          const quote = (await client.readContract({
+            address: ZAPPER_ADDRESS,
+            abi: haulZapperAbi,
+            functionName: "quoteMint",
+            args: [haul, gross],
+          })) as readonly [bigint, readonly bigint[]];
+          const max = quote[0] + quote[0] / 50n;
+          await writeContractAsync({ address: USDC_SEPOLIA, abi: mockStockAbi, functionName: "approve", args: [ZAPPER_ADDRESS, max] });
+          await writeContractAsync({ address: ZAPPER_ADDRESS, abi: haulZapperAbi, functionName: "mintWithUsdc", args: [haul, gross, max, BigInt(Math.floor(Date.now() / 1000) + 20 * 60)] });
+        } else {
+          for (const token of tokens) {
+            await writeContractAsync({ address: token, abi: mockStockAbi, functionName: "approve", args: [haul, 2n ** 255n] });
+          }
+          await writeContractAsync({ address: haul, abi: haulAbi, functionName: "mint", args: [gross] });
+        }
+      } catch (e) {
+        console.error("[haul]", e);
+        nav(`/h/${haul}`);
+        return;
+      }
+      nav(`/h/${haul}`);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Create failed");
+      setErr(friendlyError(e));
     }
   };
 
-  useEffect(() => {
-    if (wait.isSuccess) nav("/explore");
-  }, [wait.isSuccess, nav]);
+  const meta = (s: MockSymbol): Stock | MockToken | undefined => bySym.get(s) ?? catalog.find((m) => m.symbol === s);
 
-  const add = (s: Stock) => {
-    if (picks.length >= 6) return;
-    if (picks.some((p) => p.symbol === s.symbol)) return;
-    if (!MOCK_SYMBOLS.includes(s.symbol as MockSymbol)) return;
-    const next = [...picks, { symbol: s.symbol as MockSymbol, weight: 0 }];
-    const even = Math.floor(100 / next.length);
-    setPicks(next.map((p, i) => ({ ...p, weight: i === next.length - 1 ? 100 - even * (next.length - 1) : even })));
-  };
+  const preview = (
+    <aside className="min-w-0 space-y-3 lg:sticky lg:top-24 lg:self-start">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="label m-0">Live preview</h2>
+          {loadingBt && <span className="fine">Updating…</span>}
+        </div>
+        {bt && !bt.error && <BacktestView a={bt} compact />}
+        {bt?.error && <p className="callout callout-warn">{bt.error}</p>}
+        {!bt && <p className="fine">Pick at least two stocks to see how $1,000 would have done versus SPY and BTC.</p>}
+      </div>
+    </aside>
+  );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <div className="space-y-5">
-        <div>
-          <p className="label">Create</p>
-          <h1 className="display mt-2 text-5xl">Pack a haul</h1>
-          <p className="mt-3 text-[var(--muted-foreground)]">Two to six stocks, frozen weights, fully backed. Testnet mints use the five mock stocks below.</p>
-        </div>
-        <input className="field" placeholder="Search AAPL, NVDA, Tesla…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="flex flex-wrap gap-2">
-          {filtered.map((s) => (
-            <button key={s.symbol} type="button" className="chip hover:border-[var(--blue-400)]" onClick={() => add(s)}>
-              <StockLogo symbol={s.symbol} size={18} />
-              {s.symbol}
-              {s.nav_price ? <span className="num">{usd(s.nav_price)}</span> : null}
-            </button>
-          ))}
-        </div>
-        <div className="card card-pad space-y-4">
-          {picks.map((p, i) => (
-            <div key={p.symbol} className="flex items-center gap-3">
-              <StockLogo symbol={p.symbol} />
-              <div className="min-w-0 flex-1">
-                <div className="flex justify-between text-sm font-medium">
-                  <span>{p.symbol}</span>
-                  <span className="num">{p.weight}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={1}
-                  max={90}
-                  value={p.weight}
-                  onChange={(e) => {
-                    const next = [...picks];
-                    next[i] = { ...p, weight: Number(e.target.value) };
-                    setPicks(next);
-                  }}
-                  className="w-full accent-[#0052FF]"
-                />
-              </div>
-              <button type="button" className="fine" onClick={() => setPicks(picks.filter((x) => x.symbol !== p.symbol))}>
-                Remove
-              </button>
-            </div>
-          ))}
-          <p className={`fine ${Math.abs(totalW - 100) < 0.05 ? "" : "text-loss"}`}>Weights total {totalW.toFixed(0)}%</p>
-        </div>
-        <FaucetButton />
+    <div className="space-y-8">
+      <div>
+        <p className="label">Create</p>
+        <h1 className="display mt-2 text-5xl sm:text-6xl">Pack a haul</h1>
+        <p className="mt-3 max-w-xl text-[var(--muted-foreground)]">
+          Two to six official Coinbase B20s, frozen weights, fully backed. Icons, names and prices come from Base&apos;s tokenized
+          stocks API. Testnet minting uses mocks of those exact tokens.
+        </p>
       </div>
 
-      <div className="space-y-5">
-        <div className="card card-pad grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm sm:col-span-2">
-            Name
-            <input className="field" value={name} onChange={(e) => setName(e.target.value)} />
-          </label>
-          <label className="space-y-1 text-sm">
-            Symbol
-            <input className="field" value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} />
-          </label>
-          <label className="space-y-1 text-sm">
-            Horizon
-            <select className="field" value={horizon} onChange={(e) => setHorizon(Number(e.target.value) as 1 | 3 | 5)}>
-              <option value={1}>1Y</option>
-              <option value={3}>3Y</option>
-              <option value={5}>5Y</option>
-            </select>
-          </label>
-          <label className="space-y-1 text-sm sm:col-span-2">
-            Thesis line
-            <input className="field" value={tagline} onChange={(e) => setTagline(e.target.value)} />
-          </label>
-          <label className="space-y-1 text-sm">
-            Min buy (USD)
-            <input className="field" type="number" min={1} value={minBuy} onChange={(e) => setMinBuy(Number(e.target.value))} />
-          </label>
-          <label className="space-y-1 text-sm">
-            Creator fee
-            <select className="field" value={feeBps} onChange={(e) => setFeeBps(Number(e.target.value))}>
-              <option value={0}>0%</option>
-              <option value={25}>0.25%</option>
-              <option value={50}>0.5%</option>
-              <option value={100}>1%</option>
-            </select>
-          </label>
+      {!address && (
+        <p className="callout">Connect a wallet to publish. You can build and preview without one.</p>
+      )}
+
+      <ol ref={stepsRef} className="steps scroll-mt-24" aria-label="Create steps">
+        {STEPS.map((label, i) => (
+          <li key={label}>
+            <button
+              type="button"
+              className={`step ${i === step ? "is-on" : ""} ${i < step ? "is-done" : ""}`}
+              onClick={() => i <= step && setStep(i)}
+            >
+              <span className="step-num">{i < step ? <CircleCheck size={16} variant="color" trigger="none" /> : i + 1}</span>
+              {label}
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      {step === 0 && (
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="space-y-6">
+            <p className="text-sm text-[var(--muted-foreground)]">
+              Pick 2–6 names. Selected chips are highlighted. Weights must sum to 100%.
+            </p>
+            {ASSET_GROUPS.map((g) => (
+              <div key={g.id} className="space-y-2">
+                <div className="label">{g.label}</div>
+                <div className="flex flex-wrap gap-2">
+                  {catalog
+                    .filter((m) => m.group === g.id)
+                    .map((m) => {
+                      const on = picks.some((p) => p.symbol === m.symbol);
+                      const st = bySym.get(m.symbol);
+                      return (
+                        <button
+                          key={m.symbol}
+                          type="button"
+                          className={`asset-chip ${on ? "is-on" : ""}`}
+                          aria-pressed={on}
+                          onClick={() => toggle(m)}
+                        >
+                          <StockLogo symbol={m.symbol} size={22} />
+                          <span>
+                            <span className="block text-sm font-semibold leading-tight">{m.symbol}</span>
+                            <span className="block text-[11px] text-[var(--muted-foreground)]">
+                              {st?.nav_price ? usd(st.nav_price) : "—"}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+            ))}
+
+            {picks.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="label">Weights</div>
+                  <button type="button" className="btn btn-ghost !py-1 !px-3 text-sm" onClick={() => setPicks(evenSplit(picks.map((p) => p.symbol)))}>
+                    Split evenly
+                  </button>
+                </div>
+                <div className="card divide-y divide-[var(--border)] overflow-hidden">
+                  {picks.map((p) => {
+                    const st = meta(p.symbol);
+                    return (
+                      <div key={p.symbol} className="flex items-center gap-2 px-3 py-2.5">
+                        <StockLogo symbol={p.symbol} size={22} />
+                        <div className="min-w-0 flex-1">
+                          <div className="font-medium">{p.symbol}</div>
+                          <div className="fine truncate">{st && "name" in st ? st.name : p.symbol}</div>
+                        </div>
+                        <input
+                          className="field num w-16 !py-1.5 text-center"
+                          inputMode="numeric"
+                          value={p.weight}
+                          onChange={(e) => setWeight(p.symbol, Number(e.target.value) || 0)}
+                          aria-label={`${p.symbol} weight`}
+                        />
+                        <span className="text-sm text-[var(--muted-foreground)]">%</span>
+                        <button type="button" className="btn-ghost btn !px-2 !py-1 text-sm" onClick={() => toggle(catalog.find((m) => m.symbol === p.symbol)!)}>
+                          Remove
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className={`fine ${totalW === 100 ? "" : "text-loss"}`}>
+                  {picks.length} of 2–6 assets · total {totalW}%
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" className="btn btn-primary" disabled={!canAssets} onClick={() => setStep(1)}>
+                Next · Thesis <ArrowRight size={16} trigger="parent" />
+              </button>
+            </div>
+          </div>
+          {preview}
         </div>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className="btn btn-ghost" onClick={runPreview} disabled={picks.length < 2 || loadingBt}>
-            {loadingBt ? "Running backtest…" : "Preview performance"}
-          </button>
+      )}
+
+      {step === 1 && (
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="space-y-5">
+            <Field label="Name" max={LIMITS.name} value={name} onChange={setName} placeholder="AI Picks & Shovels" />
+            <Field label="Symbol" max={LIMITS.symbol} value={symbol} onChange={(v) => setSymbol(v.toUpperCase())} placeholder="SHOVEL" />
+            <Field label="Tagline" max={LIMITS.tagline} value={tagline} onChange={setTagline} placeholder="One line. What is this haul?" />
+            <Field label="Thesis" max={LIMITS.thesis} rows={7} value={thesis} onChange={setThesis} placeholder="Why these names, why together, why now." />
+            {picks.map((p) => (
+              <Field
+                key={p.symbol}
+                label={`Why ${p.symbol} · ${p.weight}%`}
+                max={LIMITS.why}
+                value={why[p.symbol] ?? ""}
+                onChange={(v) => setWhy({ ...why, [p.symbol]: v })}
+              />
+            ))}
+            <Field label="Risks" max={LIMITS.risks} rows={4} value={risks} onChange={setRisks} placeholder="What goes wrong, and how badly." />
+            <div>
+              <div className="label">Time horizon</div>
+              <div className="seg mt-2">
+                {HORIZONS.map((h) => (
+                  <button key={h} type="button" className="seg-item" aria-pressed={horizon === h} aria-selected={horizon === h} onClick={() => setHorizon(h)}>
+                    {HORIZON_LABEL[h]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {textErrors.length > 0 && (
+              <ul className="space-y-1 text-xs text-[var(--muted-foreground)]">
+                {textErrors.map((e) => (
+                  <li key={e}>· {e}</li>
+                ))}
+              </ul>
+            )}
+            <Nav back={() => setStep(0)} next={canThesis ? () => setStep(2) : undefined} nextLabel="Next · Fee" />
+          </div>
+          {preview}
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="mx-auto max-w-xl space-y-6">
+          <div>
+            <div className="label">Your fee, on buys only</div>
+            <div className="mt-3 flex items-end gap-3">
+              <BadgePercent size={28} variant="color" trigger="none" />
+              <div className="display text-6xl text-[var(--accent-fg)]">{feePct(feeBps)}</div>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={25}
+              value={feeBps}
+              onChange={(e) => setFeeBps(Number(e.target.value))}
+              aria-label="Creator fee"
+              className="mt-6 h-2 w-full cursor-pointer accent-[var(--blue-500)]"
+            />
+            <div className="num mt-1 flex justify-between text-[10px] text-[var(--muted-foreground)]">
+              <span>0%</span>
+              <span>0.5%</span>
+              <span>1%</span>
+            </div>
+          </div>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            On a $100 buy you get <span className="num text-[var(--foreground)]">${(feeBps / 100).toFixed(2)}</span>. The platform takes{" "}
+            <span className="num text-[var(--foreground)]">{feePct(PLATFORM_FEE_BPS)}</span>. Selling is free. The fee is frozen once you
+            publish.
+          </p>
+          <label className="block space-y-1.5">
+            <span className="label">Minimum buy (USD)</span>
+            <Select
+              aria-label="Minimum buy"
+              value={String(minBuy)}
+              onChange={(v) => setMinBuy(Number(v))}
+              options={[20, 25, 50, 100].map((n) => ({ value: String(n), label: `$${n}` }))}
+            />
+          </label>
+          <Nav back={() => setStep(1)} next={() => setStep(3)} nextLabel="Next · Publish" />
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="mx-auto max-w-xl space-y-6">
+          <div className="card card-pad space-y-4">
+            <div>
+              <div className="display text-3xl">{name || "Untitled"}</div>
+              <div className="text-[var(--muted-foreground)]">{tagline}</div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {picks.map((p) => (
+                <span key={p.symbol} className="chip gap-1.5 pl-1.5">
+                  <StockLogo symbol={p.symbol} size={18} />
+                  {p.symbol} {p.weight}%
+                </span>
+              ))}
+            </div>
+            <dl className="num grid grid-cols-3 gap-3 text-sm">
+              <div>
+                <div className="label">Fee</div>
+                {feePct(feeBps)}
+              </div>
+              <div>
+                <div className="label">Horizon</div>
+                {horizon ? HORIZON_LABEL[horizon] : "—"}
+              </div>
+              <div>
+                <div className="label">Min buy</div>
+                ${minBuy}
+              </div>
+            </dl>
+            {thesis && (
+              <div>
+                <div className="label">Thesis</div>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--muted-foreground)]">{thesis}</p>
+              </div>
+            )}
+            {picks.some((p) => why[p.symbol]?.trim()) && (
+              <div className="space-y-2">
+                <div className="label">Why each name</div>
+                {picks.map((p) =>
+                  why[p.symbol]?.trim() ? (
+                    <p key={p.symbol} className="text-sm leading-relaxed text-[var(--muted-foreground)]">
+                      <span className="font-medium text-[var(--foreground)]">{p.symbol}</span> · {why[p.symbol]}
+                    </p>
+                  ) : null,
+                )}
+              </div>
+            )}
+            {risks && (
+              <div>
+                <div className="label">Risks</div>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--muted-foreground)]">{risks}</p>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <div className="label">First buy</div>
+            <div className="seg">
+              <button type="button" className="seg-item" aria-selected={pay === "usdc"} onClick={() => setPay("usdc")}>
+                With USDC
+              </button>
+              <button type="button" className="seg-item" aria-selected={pay === "stocks"} onClick={() => setPay("stocks")}>
+                With stocks
+              </button>
+            </div>
+            <p className="fine">
+              {pay === "usdc"
+                ? "We'll mint the haul, then buy the first $20+ with Circle USDC through the testnet MockDex."
+                : "We'll mint the haul, then pull the mock stocks from your wallet. Use the faucet if you need inventory."}
+            </p>
+            {pay === "stocks" && <FaucetButton />}
+          </div>
+
+          <label className="flex items-start gap-2.5 text-sm leading-relaxed">
+            <input type="checkbox" className="check mt-1" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+            <span>
+              I am not a US person or in a restricted region, and I understand this is a testnet demo. Historical numbers are not a
+              forecast. Tokenized stocks give price exposure only.
+            </span>
+          </label>
+
+          <TxAlert message={err} onDismiss={() => setErr("")} />
+
           {!address ? (
             <ConnectButton />
           ) : (
-            <button type="button" className="btn btn-primary" disabled={!canMint || isPending || wait.isLoading} onClick={create}>
-              {isPending || wait.isLoading ? "Creating…" : wait.isSuccess ? "Created" : "Mint this haul"}
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className="btn btn-ghost" onClick={() => setStep(2)}>
+                Back
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!accept || !isEligible() || isPending || wait.isLoading || !canAssets || !canThesis}
+                onClick={publish}
+              >
+                {isPending || wait.isLoading ? "Confirm in wallet…" : "Publish"}
+                <CirclePlus size={16} variant="color" trigger="parent" />
+              </button>
+            </div>
           )}
         </div>
-        {err && <p className="fine text-loss">{err}</p>}
-        {bt && !bt.error && <BacktestView a={bt} compact />}
-        {bt?.error && <p className="callout callout-warn">{bt.error}</p>}
-      </div>
+      )}
+    </div>
+  );
+}
+
+function Nav({ back, next, nextLabel = "Next" }: { back?: () => void; next?: () => void; nextLabel?: string }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {back && (
+        <button type="button" className="btn btn-ghost" onClick={back}>
+          Back
+        </button>
+      )}
+      {next && (
+        <button type="button" className="btn btn-primary" onClick={next}>
+          {nextLabel} <ArrowRight size={16} trigger="parent" />
+        </button>
+      )}
     </div>
   );
 }

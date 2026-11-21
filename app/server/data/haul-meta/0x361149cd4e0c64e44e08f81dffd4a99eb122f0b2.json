@@ -1,0 +1,16 @@
+{
+  "address": "0x361149cd4e0c64e44e08f81dffd4a99eb122f0b2",
+  "name": "Crypto Rails",
+  "symbol": "RAILS",
+  "tagline": "Treasury, stablecoins and the brokers that onboard the next wave.",
+  "thesis": "If crypto stays a treasury, payments and brokerage story, the listed rails matter more than any single coin. Strategy is a leveraged bitcoin proxy; Circle is the dollar stablecoin issuer; Robinhood and SoFi are the on-ramps. This haul is crypto-adjacent equity, not the tokens themselves, and it will move with bitcoin and with regulation.",
+  "risks": "Highly correlated to bitcoin and to US crypto policy. Strategy can trade at a volatile premium or discount to its holdings. Circle, Robinhood and SoFi are still early, regulated businesses. A risk-off tape hits all four at once.",
+  "why": {
+    "MSTRc": "A public, leveraged way to sit on bitcoin treasury policy.",
+    "CRCLc": "The issuer behind the most widely used dollar stablecoin.",
+    "HOODc": "Retail brokerage that already routes users into crypto.",
+    "SOFIc": "A consumer-finance on-ramp with a growing crypto sleeve."
+  },
+  "horizon": "3y+",
+  "updatedAt": "2026-11-21T19:00:00Z"
+}

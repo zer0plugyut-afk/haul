@@ -37,6 +37,9 @@ contract HaulTest is Test {
         nvda.mint(bob, 10_000 * 1e8);
         aapl.mint(bob, 10_000 * 1e8);
         tsla.mint(bob, 10_000 * 1e8);
+
+        vm.prank(owner);
+        factory.setAllowedTokens(_tokens(), true);
     }
 
     function _tokens() internal view returns (address[] memory t) {
@@ -219,10 +222,10 @@ contract HaulTest is Test {
         vm.expectRevert(HaulFactory.NotHaul.selector);
         factory.setMintingPaused(address(nvda), true);
 
-        // No rescue / withdraw function exists on Haul or the factory.
-        bytes4 rescue = bytes4(keccak256("rescue(address,address,uint256)"));
-        (bool ok,) = address(haul).call(abi.encodeWithSelector(rescue, address(nvda), owner, 1));
-        assertFalse(ok);
+        // Backing components cannot be rescued, even by the owner.
+        vm.prank(owner);
+        vm.expectRevert(Haul.CannotRescueComponent.selector);
+        factory.rescueFromHaul(address(haul), address(nvda), owner, 1);
     }
 
     function test_platformFeeFrozenAtCreation() public {

@@ -34,6 +34,12 @@ export function BacktestView({ a, compact = false }: { a: Backtest; compact?: bo
         </p>
       </section>
       <StatRow a={a} w={w} compact={compact} />
+      {!!(a.assetIds?.length || (w.assets && Object.keys(w.assets).length)) && (
+        <section className={`card space-y-4 ${compact ? "p-4 sm:p-5" : "card-pad"}`}>
+          <h2 className="text-[15px] font-semibold tracking-tight">Each asset, rebased to 100</h2>
+          <AssetChart a={a} w={w} height={compact ? 200 : 260} />
+        </section>
+      )}
     </div>
   );
 }
@@ -46,7 +52,7 @@ function GrowthChart({ w, monthly, height }: { w: BacktestWindow; monthly: boole
     if (w.btc) out.push({ id: "BTC", label: "BTC", color: "#f7931a", data: w.btc, dashed: true });
     if (w.spy) out.push({ id: "SPY", label: "SPY", color: "#5a6478", data: w.spy });
     if (monthly && w.monthly) out.push({ id: "monthly", label: "Monthly reset", color: "#7c3aed", data: w.monthly, dashed: true, width: 1 });
-    out.push({ id: "haul", label: "Haul", color: "#0052FF", data: w.value, width: 2.4 });
+    out.push({ id: "basket", label: "Basket", color: "#0052FF", data: w.value, width: 2.4 });
     return out;
   }, [w, monthly]);
   const end = w.value[i] ?? 0;
@@ -98,6 +104,62 @@ function StatRow({ a, w, compact }: { a: Backtest; w: BacktestWindow; compact: b
         ))}
       </div>
       <p className="fine mt-3">Historical, not a forecast. CAGR shows — when the history is shorter than the window.</p>
+    </div>
+  );
+}
+
+function AssetChart({ a, w, height }: { a: Backtest; w: BacktestWindow; height: number }) {
+  const [focus, setFocus] = useState<string | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  const i = hover ?? w.times.length - 1;
+  const ids = a.assetIds ?? Object.keys(w.assets ?? {});
+  const basket = useMemo(() => w.value.map((v) => v / 10), [w]);
+  const lines = useMemo(() => {
+    const out: ChartLine[] = ids.map((id, k) => ({
+      id,
+      color: focus && focus !== id ? "#c5cad6" : assetColor(k),
+      width: focus === id ? 2 : 1,
+      data: w.assets?.[id] ?? [],
+    }));
+    out.sort((x, y) => Number(x.id === focus) - Number(y.id === focus));
+    out.push({
+      id: "basket",
+      color: focus && focus !== "basket" ? "#99b6ff" : "#0052FF",
+      width: 3,
+      data: basket,
+    });
+    return out;
+  }, [ids, w, focus, basket]);
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          aria-pressed={focus === "basket"}
+          onClick={() => setFocus(focus === "basket" ? null : "basket")}
+          className={`chip ${focus && focus !== "basket" ? "opacity-50" : ""}`}
+        >
+          <span className="inline-block h-2 w-2 rounded-full" style={{ background: "#0052FF" }} />
+          Basket <span className="num text-[var(--foreground)]">{basket[i]?.toFixed(0)}</span>
+        </button>
+        {ids.map((id, k) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={focus === id}
+            onClick={() => setFocus(focus === id ? null : id)}
+            className={`chip ${focus && focus !== id ? "opacity-50" : ""}`}
+          >
+            <span className="inline-block h-2 w-2 rounded-full" style={{ background: assetColor(k) }} />
+            {id} <span className="num text-[var(--foreground)]">{w.assets?.[id]?.[i]?.toFixed(0)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-4">
+        <LineChart times={w.times} lines={lines} height={height} format={(v) => v.toFixed(0)} onHover={setHover} />
+      </div>
+      <p className="fine mt-2">Click an asset to highlight it. 100 = its price on {w.start}.</p>
     </div>
   );
 }

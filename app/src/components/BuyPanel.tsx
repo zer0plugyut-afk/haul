@@ -1,11 +1,22 @@
 import { useMemo, useState } from "react";
 import { formatUnits, parseUnits } from "viem";
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import { haulAbi, mockStockAbi } from "../abi";
-import { DEFAULT_MIN_BUY_USD, EXPLORER, PLATFORM_FEE_BPS } from "../contracts";
+import { haulAbi, haulZapperAbi, mockStockAbi } from "../abi";
+import {
+  DEFAULT_MIN_BUY_USD,
+  EXPLORER,
+  PLATFORM_FEE_BPS,
+  USDC_DECIMALS,
+  USDC_MAINNET,
+  USDC_SEPOLIA,
+  ZAPPER_ADDRESS,
+} from "../contracts";
 import { isEligible } from "../lib/eligibility";
+import { friendlyError } from "../lib/errors";
 import { feePct, usd } from "../lib/format";
 import { ConnectButton } from "./ConnectButton";
+import { TxAlert } from "./TxAlert";
+import { Coins } from "kubai-icons-react";
 
 export function BuyPanel({
   haul,
@@ -27,7 +38,9 @@ export function BuyPanel({
   const { address } = useAccount();
   const [usdIn, setUsdIn] = useState(String(DEFAULT_MIN_BUY_USD));
   const [mode, setMode] = useState<"buy" | "sell">("buy");
+  const [pay, setPay] = useState<"usdc" | "stocks">("usdc");
   const [step, setStep] = useState("");
+  const [err, setErr] = useState("");
   const gross = useMemo(() => {
     const n = Number(usdIn);
     if (!Number.isFinite(n) || n <= 0) return 0n;
@@ -44,6 +57,20 @@ export function BuyPanel({
     functionName: "previewMint",
     args: [gross || 1n],
   });
+  const quoteQ = useReadContract({
+    address: ZAPPER_ADDRESS,
+    abi: haulZapperAbi,
+    functionName: "quoteMint",
+    args: [haul, gross || 1n],
+    query: { enabled: pay === "usdc" && gross > 0n },
+  });
+  const usdcBalQ = useReadContract({
+    address: USDC_SEPOLIA,
+    abi: mockStockAbi,
+    functionName: "balanceOf",
+    args: address ? [address] : undefined,
+    query: { enabled: !!address && pay === "usdc" },
+  });
   const balQ = useReadContract({
     address: haul,
     abi: haulAbi,
@@ -57,38 +84,58 @@ export function BuyPanel({
   const userOut = preview?.[0] ?? 0n;
   const creatorFee = preview?.[1] ?? 0n;
   const platformFee = preview?.[2] ?? 0n;
-  const haulBal = balQ.data ?? 0n;
+  const usdcNeeded = (quoteQ.data as readonly [bigint, readonly bigint[]] | undefined)?.[0] ?? 0n;
+  const haulBal = (balQ.data as bigint | undefined) ?? 0n;
+  const usdcBal = (usdcBalQ.data as bigint | undefined) ?? 0n;
   const eligible = isEligible();
   const minUsd = Number(formatUnits(minMint || 0n, 18));
 
-  const { writeContractAsync, data: hash, isPending, error } = useWriteContract();
+  const { writeContractAsync, data: hash, isPending } = useWriteContract();
   const wait = useWaitForTransactionReceipt({ hash });
+  const busy = isPending || wait.isLoading;
 
   const buy = async () => {
     if (!address || !gross) return;
+    setErr("");
     try {
-      for (let i = 0; i < tokens.length; i++) {
-        const token = tokens[i]!;
-        const amount = needed[i] ?? 0n;
-        setStep(`Approve ${symbols[i] ?? "token"}`);
-        await writeContractAsync({ address: token, abi: mockStockAbi, functionName: "approve", args: [haul, amount] });
+      if (pay === "usdc") {
+        const max = usdcNeeded + usdcNeeded / 50n; // 2% headroom
+        setStep("Approve USDC");
+        await writeContractAsync({ address: USDC_SEPOLIA, abi: mockStockAbi, functionName: "approve", args: [ZAPPER_ADDRESS, max] });
+        setStep("Buying with USDC");
+        await writeContractAsync({
+          address: ZAPPER_ADDRESS,
+          abi: haulZapperAbi,
+          functionName: "mintWithUsdc",
+          args: [haul, gross, max, BigInt(Math.floor(Date.now() / 1000) + 20 * 60)],
+        });
+      } else {
+        for (let i = 0; i < tokens.length; i++) {
+          const token = tokens[i]!;
+          const amount = needed[i] ?? 0n;
+          setStep(`Approve ${symbols[i] ?? "token"}`);
+          await writeContractAsync({ address: token, abi: mockStockAbi, functionName: "approve", args: [haul, amount] });
+        }
+        setStep("Minting haul");
+        await writeContractAsync({ address: haul, abi: haulAbi, functionName: "mint", args: [gross] });
       }
-      setStep("Minting haul");
-      await writeContractAsync({ address: haul, abi: haulAbi, functionName: "mint", args: [gross] });
       setStep("Done");
     } catch (e) {
-      setStep(e instanceof Error ? e.message : "Transaction failed");
+      setStep("");
+      setErr(friendlyError(e));
     }
   };
 
   const sell = async () => {
     if (!address || haulBal === 0n) return;
+    setErr("");
     try {
       setStep("Redeeming");
       await writeContractAsync({ address: haul, abi: haulAbi, functionName: "redeem", args: [haulBal] });
       setStep("Done");
     } catch (e) {
-      setStep(e instanceof Error ? e.message : "Transaction failed");
+      setStep("");
+      setErr(friendlyError(e));
     }
   };
 
@@ -105,13 +152,45 @@ export function BuyPanel({
 
       {mode === "buy" ? (
         <>
+          <div className="seg w-full">
+            <button type="button" className="seg-item flex-1" aria-selected={pay === "usdc"} onClick={() => setPay("usdc")}>
+              Pay with USDC
+            </button>
+            <button type="button" className="seg-item flex-1" aria-selected={pay === "stocks"} onClick={() => setPay("stocks")}>
+              Pay with stocks
+            </button>
+          </div>
+
+          {pay === "usdc" && (
+            <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--muted)] px-3 py-2.5">
+              <Coins size={20} variant="color" trigger="none" className="mt-0.5 shrink-0" />
+              <div className="min-w-0 text-xs leading-relaxed">
+                <div className="font-semibold text-[var(--foreground)]">Circle USDC on Base Sepolia</div>
+                <a className="num break-all text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/token/${USDC_SEPOLIA}`} target="_blank" rel="noreferrer">
+                  {USDC_SEPOLIA}
+                </a>
+                <p className="mt-1 text-[var(--muted-foreground)]">
+                  Testnet only: a MockDex sells the mock stocks at the last Coinbase / Chainlink (or Yahoo) price. On mainnet this
+                  would route through Aerodrome or Uniswap with native USDC{" "}
+                  <span className="num">{USDC_MAINNET.slice(0, 8)}…{USDC_MAINNET.slice(-4)}</span>.
+                </p>
+                {address && (
+                  <p className="mt-1 num">
+                    Your balance {Number(formatUnits(usdcBal, USDC_DECIMALS)).toLocaleString()} USDC
+                    {usdcNeeded > 0n ? ` · quote ${Number(formatUnits(usdcNeeded, USDC_DECIMALS)).toFixed(2)} USDC` : ""}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
           <label className="block space-y-1.5">
             <span className="label">Amount (USD of haul tokens)</span>
             <input className="field num" inputMode="decimal" value={usdIn} onChange={(e) => setUsdIn(e.target.value)} />
           </label>
           <p className="fine">
-            Min buy {usd(minUsd || DEFAULT_MIN_BUY_USD)} · creator fee {feePct(creatorFeeBps)} + {feePct(PLATFORM_FEE_BPS)} platform fee on
-            buys · selling is free.
+            Min buy {usd(minUsd || DEFAULT_MIN_BUY_USD)} · creator fee {feePct(creatorFeeBps)} + {feePct(PLATFORM_FEE_BPS)} platform
+            fee on buys · selling is free and in-kind.
           </p>
           {gross > 0n && (
             <ul className="fine space-y-1">
@@ -135,30 +214,32 @@ export function BuyPanel({
           )}
           {paused && <p className="callout callout-warn">Minting is paused on this haul. Redeeming still works.</p>}
           {!eligible && <p className="callout callout-warn">Minting is only available to eligible non-US persons.</p>}
+          <TxAlert message={err} onDismiss={() => setErr("")} />
           {!address ? (
             <ConnectButton />
           ) : (
             <button
               type="button"
               className="btn btn-primary w-full"
-              disabled={!eligible || paused || isPending || wait.isLoading || gross < minMint}
+              disabled={!eligible || paused || busy || gross < minMint || (pay === "usdc" && usdcNeeded === 0n && gross > 0n && quoteQ.isLoading)}
               onClick={buy}
             >
-              {isPending || wait.isLoading ? "Confirm in wallet…" : `Buy ${name}`}
+              {busy ? "Confirm in wallet…" : pay === "usdc" ? `Buy ${name} with USDC` : `Buy ${name}`}
             </button>
           )}
         </>
       ) : (
         <>
           <p className="text-sm">
-            You hold <span className="num font-medium">{formatUnits(haulBal, 18)}</span> {name}. Selling is free — you get your share of every
-            underlying stock back.
+            You hold <span className="num font-medium">{formatUnits(haulBal, 18)}</span> {name}. Selling is free — you get your share of
+            every underlying stock back. Redeem is always in-kind, not USDC.
           </p>
+          <TxAlert message={err} onDismiss={() => setErr("")} />
           {!address ? (
             <ConnectButton />
           ) : (
-            <button type="button" className="btn btn-primary w-full" disabled={haulBal === 0n || isPending || wait.isLoading} onClick={sell}>
-              {isPending || wait.isLoading ? "Confirm in wallet…" : "Redeem all"}
+            <button type="button" className="btn btn-primary w-full" disabled={haulBal === 0n || busy} onClick={sell}>
+              {busy ? "Confirm in wallet…" : "Redeem all"}
             </button>
           )}
         </>
@@ -168,7 +249,8 @@ export function BuyPanel({
           View transaction
         </a>
       )}
-      {(step || error) && <p className="fine">{step || error?.message}</p>}
+      {step && step !== "Done" && <p className="fine">{step}</p>}
+      {step === "Done" && <p className="fine text-gain">Done.</p>}
     </div>
   );
 }

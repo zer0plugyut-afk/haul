@@ -11,6 +11,7 @@ export type Stock = {
   first_mint_date?: string;
   nav_price?: number;
   nav_price_updated_at?: string;
+  nav_source?: "chainlink" | "yahoo";
 };
 
 export type BacktestWindow = {

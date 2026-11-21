@@ -282,13 +282,45 @@ app.disable("x-powered-by");
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
+
+// When Coinbase omits nav_price, fill a last close from Yahoo for known underlyings so the UI can still show a price.
+// Labelled nav_source=yahoo — not a Chainlink NAV.
+const YAHOO_UNDERLYINGS = new Set(["AAPL","NVDA","TSLA","MSFT","GOOGL","AMZN","META","MSTR","HOOD","CRCL","INTC","AMD","NFLX","PLTR","ORCL","CRWD","JPM","SOFI","AVGO","XOM"]);
+
+async function enrichNav(tokens) {
+  const cached = cacheGet("stocks-enriched", 10 * 60 * 1000);
+  if (cached) return cached;
+  const out = tokens.map((t) => ({ ...t }));
+  await Promise.all(
+    out.map(async (t) => {
+      if (t.nav_price) {
+        t.nav_source = "chainlink";
+        return;
+      }
+      const u = t.symbol?.endsWith("c") ? t.symbol.slice(0, -1) : t.symbol;
+      if (!YAHOO_UNDERLYINGS.has(u)) return;
+      try {
+        const bars = await yahoo(u);
+        const last = [...(bars || [])].reverse().find((b) => b.close > 0);
+        if (last) {
+          t.nav_price = last.close;
+          t.nav_source = "yahoo";
+        }
+      } catch {
+        /* leave missing */
+      }
+    }),
+  );
+  return cacheSet("stocks-enriched", out);
+}
+
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "haul" });
 });
 
 app.get("/api/stocks", async (_req, res) => {
   try {
-    const tokens = await allStocks();
+    const tokens = await enrichNav(await allStocks());
     res.set("Cache-Control", "public, max-age=60");
     res.json({ tokens, count: tokens.length });
   } catch (e) {
@@ -340,6 +372,80 @@ app.get("/api/backtest", async (req, res) => {
   } catch (e) {
     res.status(502).json({ error: String(e.message || e) });
   }
+});
+
+
+const META_DIR = path.join(__dirname, "data", "haul-meta");
+fs.mkdirSync(META_DIR, { recursive: true });
+const META_LIMITS = { name: 40, symbol: 10, tagline: 120, thesis: 1500, why: 200, risks: 600 };
+const META_HORIZONS = new Set(["3m", "1y", "3y+"]);
+
+function metaPath(address) {
+  const a = String(address || "").toLowerCase();
+  if (!/^0x[a-f0-9]{40}$/.test(a)) return null;
+  return path.join(META_DIR, `${a}.json`);
+}
+
+function clip(s, max) {
+  return String(s ?? "").trim();
+}
+
+function readMetaBody(body, address) {
+  const name = clip(body.name, META_LIMITS.name);
+  const symbol = clip(body.symbol, META_LIMITS.symbol).toUpperCase();
+  const tagline = clip(body.tagline, META_LIMITS.tagline);
+  const thesis = clip(body.thesis, META_LIMITS.thesis);
+  const risks = clip(body.risks, META_LIMITS.risks);
+  const horizon = String(body.horizon || "");
+  const whyIn = body.why && typeof body.why === "object" ? body.why : {};
+  const why = {};
+  for (const [k, v] of Object.entries(whyIn)) {
+    const key = String(k).slice(0, 16);
+    why[key] = clip(v, META_LIMITS.why);
+    if (!why[key]) return { error: `Say why ${key} is in.` };
+    if (why[key].length > META_LIMITS.why) return { error: `Why ${key}: ${META_LIMITS.why} characters max.` };
+  }
+  if (!name) return { error: "Name is required." };
+  if (name.length > META_LIMITS.name) return { error: `Name: ${META_LIMITS.name} characters max.` };
+  if (!symbol) return { error: "Symbol is required." };
+  if (symbol.length > META_LIMITS.symbol) return { error: `Symbol: ${META_LIMITS.symbol} characters max.` };
+  if (!tagline) return { error: "Tagline is required." };
+  if (tagline.length > META_LIMITS.tagline) return { error: `Tagline: ${META_LIMITS.tagline} characters max.` };
+  if (!thesis) return { error: "Thesis is required." };
+  if (thesis.length > META_LIMITS.thesis) return { error: `Thesis: ${META_LIMITS.thesis} characters max.` };
+  if (!risks) return { error: "Risks are required." };
+  if (risks.length > META_LIMITS.risks) return { error: `Risks: ${META_LIMITS.risks} characters max.` };
+  if (!META_HORIZONS.has(horizon)) return { error: "Pick a time horizon." };
+  if (!Object.keys(why).length) return { error: "Add a why for each asset." };
+  return {
+    address,
+    name,
+    symbol,
+    tagline,
+    thesis,
+    risks,
+    why,
+    horizon,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+app.get("/api/meta/:address", (req, res) => {
+  const p = metaPath(req.params.address);
+  if (!p) return res.status(400).json({ error: "Invalid address" });
+  if (!fs.existsSync(p)) return res.status(404).json({ error: "Not found" });
+  res.set("Cache-Control", "public, max-age=30");
+  res.json(JSON.parse(fs.readFileSync(p, "utf8")));
+});
+
+app.post("/api/meta/:address", (req, res) => {
+  const p = metaPath(req.params.address);
+  if (!p) return res.status(400).json({ error: "Invalid address" });
+  if (fs.existsSync(p)) return res.status(409).json({ error: "Thesis already saved for this haul." });
+  const meta = readMetaBody(req.body || {}, path.basename(p, ".json"));
+  if (meta.error) return res.status(400).json({ error: meta.error });
+  fs.writeFileSync(p, JSON.stringify(meta, null, 2));
+  res.status(201).json(meta);
 });
 
 app.get("/api/icon", async (req, res) => {

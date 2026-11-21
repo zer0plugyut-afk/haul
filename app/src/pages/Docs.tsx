@@ -1,4 +1,13 @@
-import { FACTORY_ADDRESS, FAUCET_ADDRESS, MOCKS, PLATFORM_FEE_BPS } from "../contracts";
+import {
+  DEX_ADDRESS,
+  FACTORY_ADDRESS,
+  FAUCET_ADDRESS,
+  MOCK_LIST,
+  PLATFORM_FEE_BPS,
+  USDC_MAINNET,
+  USDC_SEPOLIA,
+  ZAPPER_ADDRESS,
+} from "../contracts";
 import { feePct } from "../lib/format";
 
 export function Docs() {
@@ -33,17 +42,41 @@ export function Docs() {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Testnet</h2>
         <p className="leading-relaxed text-[var(--muted-foreground)]">
-          This deployment is on Base Sepolia. The five mock stocks (AAPLc, NVDAc, TSLAc, MSFTc, GOOGLc) and the faucet are
-          test stand-ins, not issuer-backed securities. Factory <code className="num text-sm">{FACTORY_ADDRESS}</code>,
-          faucet <code className="num text-sm">{FAUCET_ADDRESS}</code>.
+          This deployment is on Base Sepolia. Each mock uses the official Coinbase B20 symbol, 8 decimals, and maps to the
+          real Base mainnet token so the UI can show the official name, icon and NAV. They are test stand-ins, not
+          issuer-backed securities. You can buy a haul with Circle USDC on Sepolia through a MockDex; redeeming is always
+          in-kind. On mainnet a zap would route through Aerodrome or Uniswap with native USDC{" "}
+          <code className="num text-sm">{USDC_MAINNET}</code>.
         </p>
-        <ul className="fine space-y-1">
-          {Object.entries(MOCKS).map(([s, a]) => (
-            <li key={s}>
-              {s}: <span className="num">{a}</span>
-            </li>
-          ))}
-        </ul>
+        <dl className="fine grid gap-1">
+          <div>Factory <code className="num">{FACTORY_ADDRESS}</code></div>
+          <div>Faucet <code className="num">{FAUCET_ADDRESS}</code></div>
+          <div>MockDex <code className="num">{DEX_ADDRESS}</code></div>
+          <div>HaulZapper <code className="num">{ZAPPER_ADDRESS}</code></div>
+          <div>Circle USDC <code className="num">{USDC_SEPOLIA}</code></div>
+        </dl>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-[var(--muted-foreground)]">
+              <tr>
+                <th className="py-1 pr-3 font-medium">Symbol</th>
+                <th className="py-1 pr-3 font-medium">Official name</th>
+                <th className="py-1 pr-3 font-medium">Sepolia mock</th>
+                <th className="py-1 font-medium">Mainnet B20</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MOCK_LIST.map((m) => (
+                <tr key={m.symbol} className="border-t border-[var(--border)]">
+                  <td className="py-1.5 pr-3 font-medium">{m.symbol}</td>
+                  <td className="py-1.5 pr-3">{m.name}</td>
+                  <td className="num py-1.5 pr-3 text-xs">{m.sepolia}</td>
+                  <td className="num py-1.5 text-xs">{m.mainnet}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </article>
   );

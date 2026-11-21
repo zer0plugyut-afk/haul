@@ -1,19 +1,29 @@
 import { Link, useLocation } from "react-router-dom";
+import {
+  Search,
+  CirclePlus,
+  Briefcase,
+  TrendingUp,
+  BookOpen,
+  TriangleAlert,
+  Scroll,
+  GitBranch,
+  AtSign,
+} from "kubai-icons-react";
 import { DISCLAIMER, GITHUB_URL, X_URL } from "../contracts";
-import { Icon } from "./Icons";
 import { Logo } from "./Logo";
 
 const LINKS = [
-  { href: "/explore", label: "Explore", short: "Explore", match: ["/explore", "/h"] },
-  { href: "/create", label: "Create", short: "Create", match: ["/create"] },
-  { href: "/portfolio", label: "Portfolio", short: "Hauls", match: ["/portfolio"] },
+  { href: "/explore", label: "Explore", short: "Explore", match: ["/explore", "/h"], Icon: Search },
+  { href: "/create", label: "Create", short: "Create", match: ["/create"], Icon: CirclePlus },
+  { href: "/portfolio", label: "Portfolio", short: "Hauls", match: ["/portfolio"], Icon: Briefcase },
 ];
 
 const LEARN = [
-  { href: "/thesis", label: "Thesis", match: ["/thesis"] },
-  { href: "/docs", label: "Docs", match: ["/docs"] },
-  { href: "/risk", label: "Risks", match: ["/risk"] },
-  { href: "/terms", label: "Terms", match: ["/terms"] },
+  { href: "/thesis", label: "Thesis", match: ["/thesis"], Icon: TrendingUp },
+  { href: "/docs", label: "Docs", match: ["/docs"], Icon: BookOpen },
+  { href: "/risk", label: "Risks", match: ["/risk"], Icon: TriangleAlert },
+  { href: "/terms", label: "Terms", match: ["/terms"], Icon: Scroll },
 ];
 
 const isOn = (path: string, match: string[]) => match.some((m) => path === m || path.startsWith(`${m}/`));
@@ -41,23 +51,23 @@ export function SideNav() {
       <nav aria-label="Sections" className="side-nav">
         {LINKS.map((l) => (
           <Link key={l.href} to={l.href} aria-current={isOn(path, l.match) ? "page" : undefined} className="side-link">
-            <Icon name={l.href} />
+            <l.Icon size={20} variant="color" trigger="parent" />
             {l.label}
           </Link>
         ))}
         <div className="side-group">Learn</div>
         {LEARN.map((l) => (
           <Link key={l.href} to={l.href} aria-current={isOn(path, l.match) ? "page" : undefined} className="side-link">
-            <Icon name={l.href} />
+            <l.Icon size={20} variant="color" trigger="parent" />
             {l.label}
           </Link>
         ))}
         <a href={X_URL} target="_blank" rel="noopener noreferrer" className="side-link">
-          <Icon name="x" />
+          <AtSign size={20} variant="color" trigger="parent" />
           X
         </a>
         <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="side-link">
-          <Icon name="github" />
+          <GitBranch size={20} variant="color" trigger="parent" />
           GitHub
         </a>
       </nav>
@@ -74,7 +84,7 @@ export function MobileTabs() {
         const on = isOn(path, l.match);
         return (
           <Link key={l.href} to={l.href} aria-current={on ? "page" : undefined} className="tab">
-            <Icon name={l.href} size={20} />
+            <l.Icon size={20} variant="color" trigger="parent" />
             {l.short}
           </Link>
         );
