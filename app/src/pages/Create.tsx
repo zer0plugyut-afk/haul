@@ -21,6 +21,7 @@ import {
   PLATFORM_FEE_BPS,
   USDC_SEPOLIA,
   ZAPPER_ADDRESS,
+  zapDeadline,
   type MockSymbol,
   type MockToken,
 } from "../contracts";
@@ -205,7 +206,7 @@ export function Create() {
           })) as readonly [bigint, readonly bigint[]];
           const max = quote[0] + quote[0] / 50n;
           await writeContractAsync({ address: USDC_SEPOLIA, abi: mockStockAbi, functionName: "approve", args: [ZAPPER_ADDRESS, max] });
-          await writeContractAsync({ address: ZAPPER_ADDRESS, abi: haulZapperAbi, functionName: "mintWithUsdc", args: [haul, gross, max, BigInt(Math.floor(Date.now() / 1000) + 20 * 60)] });
+          await writeContractAsync({ address: ZAPPER_ADDRESS, abi: haulZapperAbi, functionName: "mintWithUsdc", args: [haul, gross, max, zapDeadline()] });
         } else {
           for (const token of tokens) {
             await writeContractAsync({ address: token, abi: mockStockAbi, functionName: "approve", args: [haul, 2n ** 255n] });

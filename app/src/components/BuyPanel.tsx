@@ -10,6 +10,7 @@ import {
   USDC_MAINNET,
   USDC_SEPOLIA,
   ZAPPER_ADDRESS,
+  zapDeadline,
 } from "../contracts";
 import { isEligible } from "../lib/eligibility";
 import { friendlyError } from "../lib/errors";
@@ -107,7 +108,7 @@ export function BuyPanel({
           address: ZAPPER_ADDRESS,
           abi: haulZapperAbi,
           functionName: "mintWithUsdc",
-          args: [haul, gross, max, BigInt(Math.floor(Date.now() / 1000) + 20 * 60)],
+          args: [haul, gross, max, zapDeadline()],
         });
       } else {
         for (let i = 0; i < tokens.length; i++) {

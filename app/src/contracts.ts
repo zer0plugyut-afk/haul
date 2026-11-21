@@ -5,10 +5,10 @@ export const CHAIN_ID = baseSepolia.id;
 export const EXPLORER = "https://sepolia.basescan.org";
 export const MAINNET_EXPLORER = "https://basescan.org";
 
-export const FACTORY_ADDRESS = "0x2A6E4A908E3D9B911e48EAEb7dcF80251F80FB30" as const;
+export const FACTORY_ADDRESS = "0x38963E580172ddC7DDb94C8185E7a5E23c32AD11" as const;
 export const FAUCET_ADDRESS = "0x5838c70C76Aa7b8075C3b81F53881458dF354Fd9" as const;
 export const DEX_ADDRESS = "0x86adc56b9642e0c0830A8266E6F862A557246F29" as const;
-export const ZAPPER_ADDRESS = "0xe156496F98D87B4017B5fBc24281a0D4089C573d" as const;
+export const ZAPPER_ADDRESS = "0x6c984A9bA334597ed2971728968eeC802D1351f5" as const;
 export const DEPLOYER = "0x38A9D3dB2Daf0f623c0b9777B64d3Fbc42e444Ad" as const;
 
 /** Circle's official USDC on Base Sepolia (6 decimals). */
@@ -74,4 +74,9 @@ export const DISCLAIMER =
 
 export function mockOf(addr?: string): MockToken | undefined {
   return addr ? MOCK_BY_SEPOLIA[addr.toLowerCase()] : undefined;
+}
+
+/** Unix deadline for a testnet USDC zap (default 20 minutes). */
+export function zapDeadline(seconds = 20 * 60): bigint {
+  return BigInt(Math.floor(Date.now() / 1000) + seconds);
 }

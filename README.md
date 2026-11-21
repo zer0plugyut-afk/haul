@@ -97,12 +97,12 @@ This deployment stays on **Base Sepolia**. Mocks stand in for the twenty liquid 
 
 ## Contracts (Base Sepolia)
 
-Network: Base Sepolia (chain ID 84532). Hardened factory and zapper, with demo hauls re-seeded, 21 November 2026, ~19:26 UTC. Deployer: [`0x38A9D3dB2Daf0f623c0b9777B64d3Fbc42e444Ad`](https://sepolia.basescan.org/address/0x38A9D3dB2Daf0f623c0b9777B64d3Fbc42e444Ad).
+Network: Base Sepolia (chain ID 84532). Hardened factory and zapper, with demo hauls re-seeded, 21 November 2026, ~19:46 UTC. Deployer: [`0x38A9D3dB2Daf0f623c0b9777B64d3Fbc42e444Ad`](https://sepolia.basescan.org/address/0x38A9D3dB2Daf0f623c0b9777B64d3Fbc42e444Ad).
 
 | Contract | Address |
 | --- | --- |
-| HaulFactory (hardened) | [`0x2A6E4A908E3D9B911e48EAEb7dcF80251F80FB30`](https://sepolia.basescan.org/address/0x2A6E4A908E3D9B911e48EAEb7dcF80251F80FB30) |
-| HaulZapper (hardened) | [`0xe156496F98D87B4017B5fBc24281a0D4089C573d`](https://sepolia.basescan.org/address/0xe156496F98D87B4017B5fBc24281a0D4089C573d) |
+| HaulFactory (hardened) | [`0x38963E580172ddC7DDb94C8185E7a5E23c32AD11`](https://sepolia.basescan.org/address/0x38963E580172ddC7DDb94C8185E7a5E23c32AD11) |
+| HaulZapper (hardened) | [`0x6c984A9bA334597ed2971728968eeC802D1351f5`](https://sepolia.basescan.org/address/0x6c984A9bA334597ed2971728968eeC802D1351f5) |
 | Faucet | [`0x5838c70C76Aa7b8075C3b81F53881458dF354Fd9`](https://sepolia.basescan.org/address/0x5838c70C76Aa7b8075C3b81F53881458dF354Fd9) |
 | MockDex | [`0x86adc56b9642e0c0830A8266E6F862A557246F29`](https://sepolia.basescan.org/address/0x86adc56b9642e0c0830A8266E6F862A557246F29) |
 | Circle USDC (official, 6 decimals) | [`0x036CbD53842c5426634e7929541eC2318f3dCF7e`](https://sepolia.basescan.org/token/0x036CbD53842c5426634e7929541eC2318f3dCF7e) |
@@ -113,16 +113,16 @@ The previous factory `0x28EF9A3C26e3d16B3047b84e9EA7d3a6e83389f5` and zapper `0x
 
 | Haul | Address | Mix | Fee / horizon |
 | --- | --- | --- | --- |
-| Mag 5 (`MAG5`) | [`0x1d9293c950B6b6846e8CFA169B5b19B7394bAB26`](https://sepolia.basescan.org/address/0x1d9293c950B6b6846e8CFA169B5b19B7394bAB26) | 25% NVDAc, 25% AAPLc, 20% MSFTc, 20% GOOGLc, 10% TSLAc | 0.5% · 3Y |
-| AI Picks & Shovels (`SHOVEL`) | [`0x309dc09c33f1B6d6BD41Ef5E18269928A7F5920b`](https://sepolia.basescan.org/address/0x309dc09c33f1B6d6BD41Ef5E18269928A7F5920b) | 30% NVDAc, 20% AMDc, 15% AVGOc, 15% PLTRc, 10% CRWDc, 10% MSFTc | 0.5% · 5Y |
-| Big Tech (`BIGTECH`) | [`0x45BCCAAfDd40AeB2482a1B1148D7B4e1367BA2FF`](https://sepolia.basescan.org/address/0x45BCCAAfDd40AeB2482a1B1148D7B4e1367BA2FF) | 20% AAPLc, 20% MSFTc, 15% GOOGLc, 15% AMZNc, 15% METAc, 15% NFLXc | 0.25% · 5Y |
-| EV & Energy (`WATTS`) | [`0xB738BA72f9DD58aFffcb5B6e71296514B28e31ce`](https://sepolia.basescan.org/address/0xB738BA72f9DD58aFffcb5B6e71296514B28e31ce) | 40% TSLAc, 30% XOMc, 15% AVGOc, 15% AMDc | 0.75% · 3Y |
-| Crypto Rails (`RAILS`) | [`0x361149Cd4E0c64e44e08f81dFfD4a99EB122f0B2`](https://sepolia.basescan.org/address/0x361149Cd4E0c64e44e08f81dFfD4a99EB122f0B2) | 35% MSTRc, 25% CRCLc, 25% HOODc, 15% SOFIc | 0.5% · 3Y |
-| Semis (`SEMIS`) | [`0xC115D64Eb8b5a79dFCb1442B1B4643f48a185Faa`](https://sepolia.basescan.org/address/0xC115D64Eb8b5a79dFCb1442B1B4643f48a185Faa) | 30% NVDAc, 25% AMDc, 20% AVGOc, 15% INTCc, 10% ORCLc | 0% · 5Y |
+| Mag 5 (`MAG5`) | [`0x61bA54FdEFb30F072776E70d23320cd07E3680c8`](https://sepolia.basescan.org/address/0x61bA54FdEFb30F072776E70d23320cd07E3680c8) | 25% NVDAc, 25% AAPLc, 20% MSFTc, 20% GOOGLc, 10% TSLAc | 0.5% · 3Y |
+| AI Picks & Shovels (`SHOVEL`) | [`0x736ab4503Bf149a713422a238f0dDD33F2bd16b2`](https://sepolia.basescan.org/address/0x736ab4503Bf149a713422a238f0dDD33F2bd16b2) | 30% NVDAc, 20% AMDc, 15% AVGOc, 15% PLTRc, 10% CRWDc, 10% MSFTc | 0.5% · 5Y |
+| Big Tech (`BIGTECH`) | [`0x686e0eCbd745f329e7fba959cE44A87CD268d302`](https://sepolia.basescan.org/address/0x686e0eCbd745f329e7fba959cE44A87CD268d302) | 20% AAPLc, 20% MSFTc, 15% GOOGLc, 15% AMZNc, 15% METAc, 15% NFLXc | 0.25% · 5Y |
+| EV & Energy (`WATTS`) | [`0x26FA3D7c2bFAf7B2E80f7E05703D705F4A155AD9`](https://sepolia.basescan.org/address/0x26FA3D7c2bFAf7B2E80f7E05703D705F4A155AD9) | 40% TSLAc, 30% XOMc, 15% AVGOc, 15% AMDc | 0.75% · 3Y |
+| Crypto Rails (`RAILS`) | [`0x6F853512b89CFFbDa725783Cb90D11400aeB8999`](https://sepolia.basescan.org/address/0x6F853512b89CFFbDa725783Cb90D11400aeB8999) | 35% MSTRc, 25% CRCLc, 25% HOODc, 15% SOFIc | 0.5% · 3Y |
+| Semis (`SEMIS`) | [`0xc06A7057CbdEf29Efa8E0dFe68059AdCca35ed34`](https://sepolia.basescan.org/address/0xc06A7057CbdEf29Efa8E0dFe68059AdCca35ed34) | 30% NVDAc, 25% AMDc, 20% AVGOc, 15% INTCc, 10% ORCLc | 0% · 5Y |
 
 Twenty mock stocks (official symbols, 8 decimals, mapped to mainnet B20s) are listed in [`deployments/base-sepolia.md`](deployments/base-sepolia.md).
 
-Source is in this repository. Explorer verification was not submitted with this release — no Basescan API key was available in the deploy environment.
+HaulFactory and HaulZapper are verified on Sourcify (exact match) for Base Sepolia. Individual Haul instances share the same source in this repository.
 
 ## Architecture
 
