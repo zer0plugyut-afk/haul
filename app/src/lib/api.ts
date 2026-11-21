@@ -68,6 +68,9 @@ export function underlyingTicker(symbol: string): string {
 }
 
 export function isNavStale(updatedAt?: string, hours = 36): boolean {
+  const day = new Date().getUTCDay();
+  // Official equity NAVs do not refresh on Saturday or Sunday.
+  if (day === 0 || day === 6) return true;
   if (!updatedAt) return true;
   const age = Date.now() - Date.parse(updatedAt);
   return !Number.isFinite(age) || age > hours * 3600 * 1000;
