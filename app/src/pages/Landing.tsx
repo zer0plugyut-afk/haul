@@ -1,25 +1,184 @@
+import { useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useReadContract, useReadContracts } from "wagmi";
+import {
+  ArrowRight,
+  BadgePercent,
+  CircleCheck,
+  CirclePlus,
+  FileText,
+  HandCoins,
+  LockOpen,
+  PackageCheck,
+  ShieldCheck,
+} from "kubai-icons-react";
 import { Logo } from "../components/Logo";
 import { Pour } from "../components/Pour";
 import { PriceTape } from "../components/PriceTape";
 import { ConnectButton } from "../components/ConnectButton";
-import { DISCLAIMER } from "../contracts";
+import { HaulCard } from "../components/HaulCard";
+import { haulAbi, haulFactoryAbi } from "../abi";
+import {
+  DISCLAIMER,
+  EXPLORER,
+  FACTORY_ADDRESS,
+  MOCK_LIST,
+  X_URL,
+  ZAPPER_ADDRESS,
+} from "../contracts";
+import { fetchStocks, type Stock } from "../lib/api";
+import { compact, usd } from "../lib/format";
+import { computeWeights, priceMap, type HaulView } from "../lib/hauls";
+import { MOCK_BY_SEPOLIA } from "../contracts";
+
+const STEPS = [
+  { icon: CirclePlus, title: "Pick 2–6 stocks", text: "Official Coinbase B20s on Base. Set frozen weights that sum to 100%." },
+  { icon: FileText, title: "Write the thesis", text: "Name it, say why these names belong together, and pick a horizon." },
+  { icon: BadgePercent, title: "Earn on every mint", text: "Your fee, 0–1%, is taken in haul tokens when someone buys. Selling is free." },
+  { icon: PackageCheck, title: "Redeem in-kind", text: "Burn the haul and get the underlying stocks back, pro-rata. No house, no bets." },
+];
+
+const TRUST = [
+  { icon: ShieldCheck, title: "Pausable mint", text: "A pauser can halt new mints. The vault stays solvent; existing holders are not trapped." },
+  { icon: LockOpen, title: "Redeem always on", text: "Redeem stays available even when minting is paused. You can always exit in-kind." },
+  { icon: CircleCheck, title: "Verified contracts", text: "Factory and zapper are Sourcify exact-match on Base Sepolia, with fee caps and an allowlist." },
+];
+
+const FAQ = [
+  {
+    q: "What is a haul?",
+    a: "A fully-backed ERC-20 basket of two to six Coinbase tokenized stocks. Minting deposits the underlyings into the vault; redeeming burns your haul and returns them pro-rata.",
+  },
+  {
+    q: "Are these real stocks?",
+    a: "On Base mainnet, Coinbase B20s are the official tokenized form of those names. This demo stays on Base Sepolia with mocks that mirror the official list, icons, and NAVs. They are not issuer-backed securities.",
+  },
+  {
+    q: "How do creators and holders earn?",
+    a: "Creators set a 0–1% fee on buys, paid in haul tokens. Holders own the underlyings one-for-one, including any dividend adjustment via the token multiplier. Redeeming is free.",
+  },
+  {
+    q: "Can minting be paused?",
+    a: "Yes. The owner or pauser can pause minting globally or on a single haul. Redeem is never paused. Testnet minting may still work when official NAVs look stale over a weekend.",
+  },
+  {
+    q: "Who can use Haul?",
+    a: "The app is for eligible non-US persons. It is a testnet demo, not investment advice, and not available to US persons or restricted regions.",
+  },
+];
+
+function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function SectionHead({ eyebrow, title, lede }: { eyebrow: string; title: ReactNode; lede: string }) {
+  return (
+    <div className="grid gap-4 lg:grid-cols-2 lg:items-end">
+      <div>
+        <p className="label text-[var(--accent-fg)]">{eyebrow}</p>
+        <h2 className="display mt-2 text-[clamp(32px,5vw,52px)] leading-tight">{title}</h2>
+      </div>
+      <p className="max-w-lg text-lg leading-relaxed text-[var(--muted-foreground)] lg:justify-self-end">{lede}</p>
+    </div>
+  );
+}
+
+function useHaulViews(): HaulView[] {
+  const list = useReadContract({ address: FACTORY_ADDRESS, abi: haulFactoryAbi, functionName: "hauls" });
+  const hauls = (list.data as `0x${string}`[] | undefined) ?? [];
+  const meta = useReadContracts({
+    contracts: hauls.flatMap((h) => [
+      { address: h, abi: haulAbi, functionName: "name" } as const,
+      { address: h, abi: haulAbi, functionName: "symbol" } as const,
+      { address: h, abi: haulAbi, functionName: "tagline" } as const,
+      { address: h, abi: haulAbi, functionName: "creator" } as const,
+      { address: h, abi: haulAbi, functionName: "creatorFeeBps" } as const,
+      { address: h, abi: haulAbi, functionName: "platformFeeBps" } as const,
+      { address: h, abi: haulAbi, functionName: "minMint" } as const,
+      { address: h, abi: haulAbi, functionName: "horizon" } as const,
+      { address: h, abi: haulAbi, functionName: "tokens" } as const,
+      { address: h, abi: haulAbi, functionName: "unitsPerHaul" } as const,
+      { address: h, abi: haulAbi, functionName: "holders" } as const,
+      { address: h, abi: haulAbi, functionName: "totalSupply" } as const,
+      { address: h, abi: haulAbi, functionName: "createdAt" } as const,
+      { address: h, abi: haulAbi, functionName: "mintingPaused" } as const,
+    ]),
+    query: { enabled: hauls.length > 0 },
+  });
+  const stocks = useQuery({ queryKey: ["stocks"], queryFn: fetchStocks, staleTime: 60_000 });
+  const px = priceMap(stocks.data as Stock[] | undefined);
+  return useMemo(() => {
+    const r = meta.data;
+    return hauls.map((h, i) => {
+      const b = i * 14;
+      const tokens = (r?.[b + 8]?.result as `0x${string}`[] | undefined) ?? [];
+      const units = (r?.[b + 9]?.result as bigint[] | undefined) ?? [];
+      const symbols = tokens.map((t) => MOCK_BY_SEPOLIA[t.toLowerCase()]?.symbol ?? t);
+      const { weights, nav } = computeWeights(tokens, units, px);
+      const supply = (r?.[b + 11]?.result as bigint) ?? 0n;
+      const tvl = (Number(supply) / 1e18) * nav;
+      return {
+        address: h,
+        name: (r?.[b]?.result as string) || "Haul",
+        symbol: (r?.[b + 1]?.result as string) || "",
+        tagline: (r?.[b + 2]?.result as string) || "",
+        creator: (r?.[b + 3]?.result as `0x${string}`) || "0x0000000000000000000000000000000000000000",
+        feeBps: Number(r?.[b + 4]?.result ?? 0),
+        platformFeeBps: Number(r?.[b + 5]?.result ?? 0),
+        minMint: (r?.[b + 6]?.result as bigint) ?? 0n,
+        horizon: Number(r?.[b + 7]?.result ?? 0),
+        tokens,
+        units,
+        holders: Number(r?.[b + 10]?.result ?? 0),
+        supply,
+        createdAt: Number(r?.[b + 12]?.result ?? 0),
+        paused: Boolean(r?.[b + 13]?.result),
+        mocks: tokens.map((t) => MOCK_BY_SEPOLIA[t.toLowerCase()]),
+        symbols,
+        weights,
+        nav,
+        tvl,
+      };
+    });
+  }, [hauls, meta.data, stocks.data]);
+}
 
 export function Landing() {
+  const views = useHaulViews();
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const live = views.length;
+  const tvl = views.reduce((s, v) => s + (v.tvl || 0), 0);
+  const featured = [...views].sort((a, b) => b.tvl - a.tvl || b.createdAt - a.createdAt);
+  const heroCard = featured[0];
+  const row = featured.slice(0, 3);
+
   return (
     <div className="min-h-dvh bg-white">
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo href="/" />
           <nav className="flex items-center gap-2">
+            <a href="#how" className="app-nav-link hidden sm:inline">How it works</a>
             <Link to="/explore" className="app-nav-link hidden sm:inline">Explore</Link>
-            <Link to="/docs" className="app-nav-link hidden sm:inline">Docs</Link>
+            <a href="#faq" className="app-nav-link hidden sm:inline">FAQ</a>
             <ConnectButton />
           </nav>
         </div>
       </header>
       <PriceTape />
+
       <section className="relative mx-auto grid min-h-[calc(100dvh-8rem)] max-w-6xl items-center gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
         <div className="relative z-10 space-y-6">
           <motion.p className="label text-[var(--accent-fg)]" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
@@ -43,7 +202,9 @@ export function Landing() {
             follow it. Redeem anytime, no house, no bets.
           </motion.p>
           <motion.div className="flex flex-wrap gap-3" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}>
-            <Link to="/create" className="btn btn-primary">Start a haul</Link>
+            <Link to="/create" className="btn btn-primary">
+              Start a haul <ArrowRight size={16} trigger="parent" />
+            </Link>
             <Link to="/explore" className="btn btn-ghost">Explore hauls</Link>
           </motion.div>
           <p className="fine max-w-md">{DISCLAIMER}</p>
@@ -53,6 +214,174 @@ export function Landing() {
           <p className="fine pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2">Move your cursor to stir the haul</p>
         </div>
       </section>
+
+      <section className="border-y border-[var(--border)] bg-[var(--muted)]">
+        <div className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-[var(--border)] px-4 sm:px-6">
+          {[
+            { k: "Live hauls", v: live ? String(live) : "—" },
+            { k: "Official B20s", v: String(MOCK_LIST.length) },
+            { k: "TVL (testnet)", v: tvl ? compact(tvl) : "—" },
+          ].map((s) => (
+            <div key={s.k} className="px-4 py-6 sm:px-8 sm:py-8">
+              <div className="label">{s.k}</div>
+              <div className="display mt-1 text-3xl sm:text-4xl text-[var(--accent-fg)]">{s.v}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 space-y-10 px-4 py-16 sm:px-6 sm:py-24">
+        <SectionHead
+          eyebrow="How it works"
+          title="Pack it. Hold it. Your keys."
+          lede="A haul is just a vault: the stocks go in, one ERC-20 comes out, and redeem unwinds it. Fees only land on the way in."
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <Reveal key={s.title} delay={i * 0.06} className="card card-pad space-y-3">
+              <div className="flex items-center justify-between">
+                <s.icon size={28} variant="color" trigger="none" />
+                <span className="num text-[11px] text-[var(--muted-foreground)]">0{i + 1}</span>
+              </div>
+              <h3 className="display text-xl leading-tight">{s.title}</h3>
+              <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">{s.text}</p>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {heroCard && (
+        <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+          <SectionHead
+            eyebrow="A haul, in one card"
+            title="Fully backed, publicly followable."
+            lede="Each haul shows its mix, fee, and how the basket would have done versus the market. Open any card to mint or redeem."
+          />
+          <div className="relative mx-auto mt-10 max-w-md">
+            <motion.div
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              className="relative z-10"
+            >
+              <HaulCard haul={heroCard} i={0} />
+            </motion.div>
+            <div className="pointer-events-none absolute inset-4 -z-0 translate-x-4 translate-y-6 rounded-3xl bg-[var(--blue-50)]" aria-hidden />
+          </div>
+        </section>
+      )}
+
+      {row.length > 0 && (
+        <section className="mx-auto max-w-6xl space-y-8 px-4 py-16 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHead eyebrow="Live on Sepolia" title="Featured hauls." lede="Demo indexes packed from the official B20 list. Same contracts the app uses." />
+            <Link to="/explore" className="btn btn-ghost shrink-0">
+              See all <ArrowRight size={16} trigger="parent" />
+            </Link>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {row.map((h, i) => (
+              <Reveal key={h.address} delay={i * 0.08}>
+                <HaulCard haul={h} i={i} />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="border-y border-[var(--border)] bg-[var(--muted)]">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2">
+          <Reveal className="card card-pad space-y-4">
+            <HandCoins size={32} variant="color" trigger="none" />
+            <h3 className="display text-3xl">Creators earn on the way in.</h3>
+            <p className="leading-relaxed text-[var(--muted-foreground)]">
+              Set a fee between 0% and 1% when you publish. It is taken in haul tokens on every mint, then frozen. The
+              platform takes 0.25%. There is no fee to redeem.
+            </p>
+          </Reveal>
+          <Reveal delay={0.08} className="card card-pad space-y-4">
+            <PackageCheck size={32} variant="color" trigger="none" />
+            <h3 className="display text-3xl">Holders keep the underlying.</h3>
+            <p className="leading-relaxed text-[var(--muted-foreground)]">
+              Every haul token is backed by the stocks in the vault. Dividends, if any, accrue through the token
+              multiplier. Redeem and the basket comes back to your wallet, in-kind — never as a cash IOU.
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl space-y-10 px-4 py-16 sm:px-6 sm:py-24">
+        <SectionHead
+          eyebrow="Security"
+          title="Built so you can leave."
+          lede="Mint can pause. Redeem cannot. The contracts that matter are verified, capped, and allowlisted."
+        />
+        <div className="grid gap-4 md:grid-cols-3">
+          {TRUST.map((s, i) => (
+            <Reveal key={s.title} delay={i * 0.06} className="card card-pad space-y-3">
+              <s.icon size={28} variant="color" trigger="none" />
+              <h3 className="display text-xl">{s.title}</h3>
+              <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">{s.text}</p>
+            </Reveal>
+          ))}
+        </div>
+        <p className="fine">
+          Factory{" "}
+          <a className="num text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${FACTORY_ADDRESS}`} target="_blank" rel="noreferrer">
+            {FACTORY_ADDRESS.slice(0, 6)}…{FACTORY_ADDRESS.slice(-4)}
+          </a>{" "}
+          · Zapper{" "}
+          <a className="num text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${ZAPPER_ADDRESS}`} target="_blank" rel="noreferrer">
+            {ZAPPER_ADDRESS.slice(0, 6)}…{ZAPPER_ADDRESS.slice(-4)}
+          </a>{" "}
+          · Sourcify exact match · Base Sepolia
+        </p>
+      </section>
+
+      <section id="faq" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6 sm:pb-24">
+        <SectionHead eyebrow="FAQ" title="Questions, answered." lede="Short version: it is a vault, not a fund, and this deployment is testnet only." />
+        <div className="mt-10 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+          {FAQ.map((f, i) => (
+            <div key={f.q}>
+              <button
+                type="button"
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                className="flex w-full items-center justify-between gap-4 py-5 text-left text-lg"
+                aria-expanded={openFaq === i}
+              >
+                {f.q}
+                <span className={`num text-xl text-[var(--muted-foreground)] transition ${openFaq === i ? "rotate-45" : ""}`}>+</span>
+              </button>
+              <motion.div initial={false} animate={{ height: openFaq === i ? "auto" : 0, opacity: openFaq === i ? 1 : 0 }} className="overflow-hidden">
+                <p className="max-w-2xl pb-5 text-sm leading-relaxed text-[var(--muted-foreground)]">{f.a}</p>
+              </motion.div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="border-t border-[var(--border)] bg-[var(--blue-50)]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-20 text-center sm:px-6">
+          <p className="label text-[var(--accent-fg)]">Ready when you are</p>
+          <h2 className="display mt-3 max-w-2xl text-[clamp(36px,6vw,64px)] leading-tight">Pour the names you already believe in.</h2>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link to="/create" className="btn btn-primary">
+              Start a haul <ArrowRight size={16} trigger="parent" />
+            </Link>
+            <Link to="/explore" className="btn btn-ghost">Explore hauls</Link>
+          </div>
+        </div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pb-8 text-xs text-[var(--muted-foreground)] sm:px-6">
+          <Logo href="/" />
+          <div className="flex flex-wrap gap-4">
+            <Link to="/docs" className="hover:text-[var(--foreground)]">Docs</Link>
+            <Link to="/risk" className="hover:text-[var(--foreground)]">Risks</Link>
+            <Link to="/terms" className="hover:text-[var(--foreground)]">Terms</Link>
+            <a href={X_URL} target="_blank" rel="noreferrer" className="hover:text-[var(--foreground)]">
+              X @hack_sometimes
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

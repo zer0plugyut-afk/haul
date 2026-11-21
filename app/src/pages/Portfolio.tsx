@@ -1,12 +1,12 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useMemo } from "react";
 import { formatUnits } from "viem";
 import { useQuery } from "@tanstack/react-query";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
 import { haulAbi, haulFactoryAbi, mockStockAbi } from "../abi";
-import { BuyPanel } from "../components/BuyPanel";
 import { ConnectButton } from "../components/ConnectButton";
 import { FaucetButton } from "../components/FaucetButton";
+import { HeldHaulCard } from "../components/HeldHaulCard";
 import { TokenLogo } from "../components/StockLogo";
 import { FACTORY_ADDRESS, MOCK_LIST, USDC_DECIMALS, USDC_SEPOLIA, mockOf } from "../contracts";
 import { fetchStocks } from "../lib/api";
@@ -15,6 +15,7 @@ import { computeWeights, priceMap } from "../lib/hauls";
 
 export function Portfolio() {
   const { address } = useAccount();
+  const [tab, setTab] = useState<"hauls" | "tokens">("hauls");
   const stocks = useQuery({ queryKey: ["stocks"], queryFn: fetchStocks, staleTime: 60_000 });
   const px = useMemo(() => priceMap(stocks.data), [stocks.data]);
 
@@ -26,10 +27,8 @@ export function Portfolio() {
           { address: h, abi: haulAbi, functionName: "balanceOf", args: [address] } as const,
           { address: h, abi: haulAbi, functionName: "name" } as const,
           { address: h, abi: haulAbi, functionName: "symbol" } as const,
-          { address: h, abi: haulAbi, functionName: "creatorFeeBps" } as const,
-          { address: h, abi: haulAbi, functionName: "minMint" } as const,
-          { address: h, abi: haulAbi, functionName: "tokens" } as const,
           { address: h, abi: haulAbi, functionName: "mintingPaused" } as const,
+          { address: h, abi: haulAbi, functionName: "tokens" } as const,
           { address: h, abi: haulAbi, functionName: "unitsPerHaul" } as const,
         ])
       : [],
@@ -61,22 +60,22 @@ export function Portfolio() {
 
   const rows = hauls
     .map((h, i) => {
-      const base = i * 8;
+      const base = i * 6;
       const r = haulReads.data;
-      const tokens = (r?.[base + 5]?.result as `0x${string}`[] | undefined) ?? [];
-      const units = (r?.[base + 7]?.result as bigint[] | undefined) ?? [];
-      const { nav } = computeWeights(tokens, units, px);
+      const tokens = (r?.[base + 4]?.result as `0x${string}`[] | undefined) ?? [];
+      const units = (r?.[base + 5]?.result as bigint[] | undefined) ?? [];
+      const { nav, weights } = computeWeights(tokens, units, px);
       const balance = (r?.[base]?.result as bigint) ?? 0n;
+      const symbols = tokens.map((t) => mockOf(t)?.symbol ?? t.slice(0, 6));
       return {
         address: h,
         balance,
         name: (r?.[base + 1]?.result as string) || "Haul",
         symbol: (r?.[base + 2]?.result as string) || "",
-        fee: Number(r?.[base + 3]?.result ?? 0),
-        minMint: (r?.[base + 4]?.result as bigint) ?? 0n,
+        paused: Boolean(r?.[base + 3]?.result),
         tokens,
-        paused: Boolean(r?.[base + 6]?.result),
-        nav,
+        symbols,
+        weights,
         usd: (Number(balance) / 1e18) * nav,
       };
     })
@@ -111,33 +110,51 @@ export function Portfolio() {
         kind: "usdc" as const,
       };
     })(),
-    ...rows.map((r) => ({
-      key: r.address,
-      address: r.address,
-      symbol: r.symbol || "HAUL",
-      name: r.name,
-      balance: r.balance,
-      qty: Number(formatUnits(r.balance, 18)),
-      usd: r.usd,
-      kind: "haul" as const,
-    })),
   ].filter((t) => t.balance > 0n);
 
   return (
     <div className="space-y-8">
       <div>
         <p className="label">Portfolio</p>
-        <h1 className="display mt-2 text-5xl">Your hauls</h1>
+        <h1 className="display mt-2 text-5xl">Your positions</h1>
         <p className="mt-3 max-w-xl text-[var(--muted-foreground)]">
           Balances live in your wallet. Redeem any time, free of fees, back into the underlying stocks.
         </p>
       </div>
+
       {!address && <ConnectButton />}
-      {address && <FaucetButton />}
 
       {address && (
-        <section className="space-y-3">
-          <h2 className="label">Tokens in this wallet</h2>
+        <div className="seg" role="tablist" aria-label="Portfolio">
+          <button type="button" className="seg-item" role="tab" aria-selected={tab === "hauls"} onClick={() => setTab("hauls")}>
+            Hauls
+            {rows.length > 0 ? <span className="num ml-1.5 text-[11px] opacity-70">{rows.length}</span> : null}
+          </button>
+          <button type="button" className="seg-item" role="tab" aria-selected={tab === "tokens"} onClick={() => setTab("tokens")}>
+            Tokens
+            {holdings.length > 0 ? <span className="num ml-1.5 text-[11px] opacity-70">{holdings.length}</span> : null}
+          </button>
+        </div>
+      )}
+
+      {address && tab === "hauls" && (
+        rows.length === 0 ? (
+          <p className="card card-pad text-[var(--muted-foreground)]">
+            You don’t hold any hauls yet. <Link to="/explore" className="text-[var(--accent-fg)] hover:underline">Explore</Link> or{" "}
+            <Link to="/create" className="text-[var(--accent-fg)] hover:underline">create one</Link>.
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {rows.map((r) => (
+              <HeldHaulCard key={r.address} haul={r} />
+            ))}
+          </div>
+        )
+      )}
+
+      {address && tab === "tokens" && (
+        <div className="space-y-4">
+          <FaucetButton />
           {holdings.length === 0 ? (
             <p className="card card-pad text-[var(--muted-foreground)]">
               No known tokens yet. Use the faucet for mock stocks, or buy a haul with USDC.
@@ -148,13 +165,7 @@ export function Portfolio() {
                 <li key={t.key} className="flex items-center gap-3 px-4 py-3">
                   <TokenLogo symbol={t.symbol} address={t.address} size={32} />
                   <div className="min-w-0 flex-1">
-                    {t.kind === "haul" ? (
-                      <Link to={`/h/${t.address}`} className="font-medium hover:text-[var(--accent-fg)]">
-                        {t.symbol}
-                      </Link>
-                    ) : (
-                      <div className="font-medium">{t.symbol}</div>
-                    )}
+                    <div className="font-medium">{t.symbol}</div>
                     <div className="fine truncate">{t.name}</div>
                   </div>
                   <div className="text-right">
@@ -167,45 +178,8 @@ export function Portfolio() {
               ))}
             </ul>
           )}
-        </section>
+        </div>
       )}
-
-      {address && rows.length === 0 && (
-        <p className="card card-pad text-[var(--muted-foreground)]">You don’t hold any hauls yet. Explore or create one.</p>
-      )}
-      <div className="space-y-6">
-        {rows.map((r) => (
-          <div key={r.address} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="card card-pad space-y-2">
-              <div className="flex items-center gap-3">
-                <TokenLogo symbol={r.symbol} address={r.address} size={36} />
-                <Link to={`/h/${r.address}`} className="text-xl font-semibold tracking-tight hover:text-[var(--accent-fg)]">
-                  {r.name}
-                </Link>
-              </div>
-              <p className="text-sm text-[var(--muted-foreground)]">
-                You hold <span className="num text-[var(--foreground)]">{Number(formatUnits(r.balance, 18)).toFixed(2)}</span>{" "}
-                {r.symbol}
-                {r.usd ? (
-                  <>
-                    {" "}
-                    · <span className="num text-[var(--foreground)]">{usd(r.usd)}</span>
-                  </>
-                ) : null}
-              </p>
-            </div>
-            <BuyPanel
-              haul={r.address}
-              name={r.symbol || r.name}
-              creatorFeeBps={r.fee}
-              minMint={r.minMint}
-              tokens={r.tokens}
-              symbols={r.tokens.map((t) => mockOf(t)?.symbol ?? t.slice(0, 6))}
-              paused={r.paused}
-            />
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

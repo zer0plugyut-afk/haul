@@ -9,7 +9,6 @@ import { BacktestView } from "../components/BacktestView";
 import { ConnectButton } from "../components/ConnectButton";
 import { FaucetButton } from "../components/FaucetButton";
 import { Field } from "../components/Field";
-import { Select } from "../components/Select";
 import { StockLogo } from "../components/StockLogo";
 import { TxAlert } from "../components/TxAlert";
 import {
@@ -475,15 +474,22 @@ export function Create() {
             <span className="num text-[var(--foreground)]">{feePct(PLATFORM_FEE_BPS)}</span>. Selling is free. The fee is frozen once you
             publish.
           </p>
-          <label className="block space-y-1.5">
-            <span className="label">Minimum buy (USD)</span>
-            <Select
-              aria-label="Minimum buy"
-              value={String(minBuy)}
-              onChange={(v) => setMinBuy(Number(v))}
-              options={[20, 25, 50, 100].map((n) => ({ value: String(n), label: `$${n}` }))}
-            />
-          </label>
+          <div>
+            <div className="label">Minimum buy (USD)</div>
+            <div className="seg mt-2 w-full" role="group" aria-label="Minimum buy">
+              {[20, 25, 50, 100].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  className="seg-item flex-1"
+                  aria-selected={minBuy === n}
+                  onClick={() => setMinBuy(n)}
+                >
+                  ${n}
+                </button>
+              ))}
+            </div>
+          </div>
           <Nav back={() => setStep(1)} next={() => setStep(3)} nextLabel="Next · Publish" />
         </div>
       )}

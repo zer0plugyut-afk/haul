@@ -7,10 +7,9 @@ import {
   BookOpen,
   TriangleAlert,
   Scroll,
-  GitBranch,
   AtSign,
 } from "kubai-icons-react";
-import { DISCLAIMER, GITHUB_URL, X_URL } from "../contracts";
+import { DISCLAIMER, X_URL } from "../contracts";
 import { Logo } from "./Logo";
 
 const LINKS = [
@@ -65,10 +64,6 @@ export function SideNav() {
         <a href={X_URL} target="_blank" rel="noopener noreferrer" className="side-link">
           <AtSign size={20} variant="color" trigger="parent" />
           X
-        </a>
-        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="side-link">
-          <GitBranch size={20} variant="color" trigger="parent" />
-          GitHub
         </a>
       </nav>
       <p className="side-foot">{DISCLAIMER}</p>

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { StockLogo } from "./StockLogo";
 import type { HaulView } from "../lib/hauls";
 import type { Backtest } from "../lib/api";
-import { feePct, pct, shortAddr, tone, usd } from "../lib/format";
+import { assetColor, feePct, pct, shortAddr, tone, usd } from "../lib/format";
 
 export function HaulCard({
   haul,
@@ -41,6 +41,12 @@ export function HaulCard({
         </div>
         <span className="badge badge-live">Live</span>
       </div>
+
+        <div className="flex h-1.5 overflow-hidden rounded-full bg-[var(--muted)]" aria-hidden>
+          {haul.symbols.map((s, i) => (
+            <div key={s} className="h-full" style={{ width: `${haul.weights[i] ?? 0}%`, background: assetColor(i) }} />
+          ))}
+        </div>
 
       <div className="space-y-1.5">
         <h3 className="display text-[22px] leading-tight">{haul.name}</h3>
