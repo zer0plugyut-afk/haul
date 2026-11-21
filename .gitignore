@@ -1,0 +1,18 @@
+# env and keys
+.env
+.env.*
+!.env.example
+
+# foundry
+cache/
+out/
+
+# app
+app/node_modules/
+app/dist/
+app/.env
+app/.env.local
+
+# os
+.DS_Store
+*.log
