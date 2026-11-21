@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { parseUnits } from "viem";
 import { useAccount, usePublicClient, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import { ArrowRight, BadgePercent, CircleCheck, CirclePlus } from "kubai-icons-react";
+import { ArrowRight, BadgePercent, CircleCheck, CirclePlus, FileText } from "kubai-icons-react";
 import { haulAbi, haulFactoryAbi, haulZapperAbi, mockStockAbi } from "../abi";
 import { BacktestView } from "../components/BacktestView";
 import { ConnectButton } from "../components/ConnectButton";
@@ -39,6 +39,37 @@ import {
 } from "../lib/meta";
 
 const STEPS = ["Assets", "Thesis", "Fee", "Publish"] as const;
+
+const DRAFT = {
+  picks: [
+    { symbol: "NVDAc" as const, weight: 30 },
+    { symbol: "AMDc" as const, weight: 20 },
+    { symbol: "AVGOc" as const, weight: 15 },
+    { symbol: "PLTRc" as const, weight: 15 },
+    { symbol: "CRWDc" as const, weight: 10 },
+    { symbol: "MSFTc" as const, weight: 10 },
+  ],
+  name: "AI Picks & Shovels",
+  symbol: "SHOVEL",
+  tagline: "Chips, cloud and the software that trains the models.",
+  thesis:
+    "The durable way to sit on AI is the picks and shovels: compute, custom silicon, and the software that deploys it. Weights stay frozen after you publish.",
+  why: {
+    NVDAc: "The silicon every lab still has to buy.",
+    AMDc: "Broad compute when the lead name is scarce.",
+    AVGOc: "Custom silicon and networking for the same build-out.",
+    PLTRc: "The software layer that ships the models.",
+    CRWDc: "Identity and access around the same stack.",
+    MSFTc: "Cloud and distribution sitting next to the chips.",
+  } as Record<string, string>,
+  risks:
+    "A capex pause or export controls would hit the semiconductor sleeve first. This haul is concentrated in one theme.",
+  horizon: "3y+" as const,
+  feeBps: 50,
+  minBuy: 20,
+};
+
+
 type PickItem = { symbol: MockSymbol; weight: number };
 
 function evenSplit(ids: MockSymbol[]): PickItem[] {
@@ -125,6 +156,20 @@ export function Create() {
   };
   const setWeight = (sym: MockSymbol, weight: number) => {
     setPicks((cur) => cur.map((p) => (p.symbol === sym ? { ...p, weight } : p)));
+  };
+
+  const applyDraft = () => {
+    setPicks(DRAFT.picks.map((p) => ({ ...p })));
+    setName(DRAFT.name);
+    setSymbol(DRAFT.symbol);
+    setTagline(DRAFT.tagline);
+    setThesis(DRAFT.thesis);
+    setWhy({ ...DRAFT.why });
+    setRisks(DRAFT.risks);
+    setHorizon(DRAFT.horizon);
+    setFeeBps(DRAFT.feeBps);
+    setMinBuy(DRAFT.minBuy);
+    setStep(0);
   };
 
   const runPreview = async () => {
@@ -242,13 +287,18 @@ export function Create() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <p className="label">Create</p>
-        <h1 className="display mt-2 text-5xl sm:text-6xl">Pack a haul</h1>
-        <p className="mt-3 max-w-xl text-[var(--muted-foreground)]">
-          Two to six official Coinbase B20s, frozen weights, fully backed. Icons, names and prices come from Base&apos;s tokenized
-          stocks API. Testnet minting uses mocks of those exact tokens.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="label">Create</p>
+          <h1 className="display mt-2 text-5xl sm:text-6xl">Pack a haul</h1>
+          <p className="mt-3 max-w-xl text-[var(--muted-foreground)]">
+            Two to six official Coinbase B20s, frozen weights, fully backed. Icons, names and prices come from Base&apos;s tokenized
+            stocks API. Testnet minting uses mocks of those exact tokens.
+          </p>
+        </div>
+        <button type="button" className="btn btn-ghost shrink-0" onClick={applyDraft}>
+          <FileText size={16} trigger="parent" /> Use draft
+        </button>
       </div>
 
       {!address && (
@@ -319,21 +369,21 @@ export function Create() {
                   {picks.map((p) => {
                     const st = meta(p.symbol);
                     return (
-                      <div key={p.symbol} className="flex items-center gap-2 px-3 py-2.5">
-                        <StockLogo symbol={p.symbol} size={22} />
+                      <div key={p.symbol} className="flex items-center gap-3 px-3 py-2.5">
+                        <StockLogo symbol={p.symbol} size={28} />
                         <div className="min-w-0 flex-1">
-                          <div className="font-medium">{p.symbol}</div>
+                          <div className="font-medium leading-tight whitespace-nowrap">{p.symbol}</div>
                           <div className="fine truncate">{st && "name" in st ? st.name : p.symbol}</div>
                         </div>
                         <input
-                          className="field num w-16 !py-1.5 text-center"
+                          className="field num !w-14 !min-w-14 !max-w-14 shrink-0 !px-1 !py-1.5 text-center"
                           inputMode="numeric"
                           value={p.weight}
                           onChange={(e) => setWeight(p.symbol, Number(e.target.value) || 0)}
                           aria-label={`${p.symbol} weight`}
                         />
-                        <span className="text-sm text-[var(--muted-foreground)]">%</span>
-                        <button type="button" className="btn-ghost btn !px-2 !py-1 text-sm" onClick={() => toggle(catalog.find((m) => m.symbol === p.symbol)!)}>
+                        <span className="shrink-0 text-sm text-[var(--muted-foreground)]">%</span>
+                        <button type="button" className="btn-ghost btn shrink-0 !px-2 !py-1 text-sm" onClick={() => toggle(catalog.find((m) => m.symbol === p.symbol)!)}>
                           Remove
                         </button>
                       </div>

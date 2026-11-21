@@ -17,7 +17,7 @@ import { friendlyError } from "../lib/errors";
 import { feePct, usd } from "../lib/format";
 import { ConnectButton } from "./ConnectButton";
 import { TxAlert } from "./TxAlert";
-import { Coins } from "kubai-icons-react";
+import { TokenLogo, UsdcLogo } from "./StockLogo";
 
 export function BuyPanel({
   haul,
@@ -164,7 +164,7 @@ export function BuyPanel({
 
           {pay === "usdc" && (
             <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--muted)] px-3 py-2.5">
-              <Coins size={20} variant="color" trigger="none" className="mt-0.5 shrink-0" />
+              <UsdcLogo size={20} className="mt-0.5" />
               <div className="min-w-0 text-xs leading-relaxed">
                 <div className="font-semibold text-[var(--foreground)]">Circle USDC on Base Sepolia</div>
                 <a className="num break-all text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/token/${USDC_SEPOLIA}`} target="_blank" rel="noreferrer">
@@ -196,8 +196,11 @@ export function BuyPanel({
           {gross > 0n && (
             <ul className="fine space-y-1">
               {symbols.map((s, i) => (
-                <li key={s} className="flex justify-between">
-                  <span>{s}</span>
+                <li key={s} className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5">
+                    <TokenLogo symbol={s} address={tokens[i]} size={16} />
+                    {s}
+                  </span>
                   <span className="num">{needed[i] != null ? formatUnits(needed[i]!, 8) : "—"}</span>
                 </li>
               ))}
