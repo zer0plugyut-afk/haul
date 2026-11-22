@@ -22,11 +22,18 @@ function pathTo(from: { x: number; y: number }, to: { x: number; y: number }) {
 /**
  * WrenAI-style connection diagram: official B20 logos flow into a haul, with USDC arriving from the other side.
  * CSS-only motion (beams + hub ripple); reduced motion disables it.
+ * On small screens the frame is taller (aspect 3/4) and the SVG stretches so logos do not overlap.
  */
 export function HaulFlow({ className = "" }: { className?: string }) {
   return (
-    <div className={`relative w-full ${className}`}>
-      <svg className="haul-flow" viewBox="0 0 900 420" role="img" aria-label="Stock tokens and USDC flowing into a haul">
+    <div className={`relative w-full aspect-[3/4] sm:aspect-[900/420] ${className}`}>
+      <svg
+        className="haul-flow absolute inset-0 h-full w-full"
+        viewBox="0 0 900 420"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Stock tokens and USDC flowing into a haul"
+      >
         {STOCK_POS.map((p, i) => {
           const d = pathTo(p, { x: HUB.x - 58, y: HUB.y });
           return (
@@ -52,34 +59,38 @@ export function HaulFlow({ className = "" }: { className?: string }) {
       {STOCK_POS.map((p, i) => (
         <div
           key={STOCKS[i]}
-          className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+          className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 sm:gap-1"
           style={{ left: `${(p.x / 900) * 100}%`, top: `${(p.y / 420) * 100}%` }}
         >
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-white shadow-[0_8px_24px_rgba(12,18,34,0.08)] ring-1 ring-[var(--border)] sm:h-14 sm:w-14">
-            <TokenLogo symbol={STOCKS[i]} size={36} className="!ring-0" />
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-white shadow-[0_8px_24px_rgba(12,18,34,0.08)] ring-1 ring-[var(--border)] sm:h-14 sm:w-14">
+            <TokenLogo symbol={STOCKS[i]} size={28} className="!ring-0 sm:hidden" />
+            <TokenLogo symbol={STOCKS[i]} size={36} className="!ring-0 hidden sm:block" />
           </span>
-          <span className="num hidden text-[10px] text-[var(--muted-foreground)] sm:block">{STOCKS[i]}</span>
+          <span className="num text-[9px] text-[var(--muted-foreground)] sm:text-[10px]">{STOCKS[i]}</span>
         </div>
       ))}
 
       <div
-        className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5"
+        className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 sm:gap-1.5"
         style={{ left: `${(HUB.x / 900) * 100}%`, top: `${(HUB.y / 420) * 100}%` }}
       >
-        <span className="grid h-20 w-20 place-items-center rounded-[1.4rem] bg-white shadow-[0_16px_40px_rgba(0,82,255,0.16)] ring-1 ring-[var(--border)] sm:h-24 sm:w-24">
-          <Mark size={52} />
+        <span className="grid h-16 w-16 place-items-center rounded-[1.15rem] bg-white shadow-[0_16px_40px_rgba(0,82,255,0.16)] ring-1 ring-[var(--border)] sm:h-24 sm:w-24 sm:rounded-[1.4rem]">
+          <span className="scale-75 sm:scale-100">
+            <Mark size={52} />
+          </span>
         </span>
-        <span className="brand-word text-sm text-[var(--foreground)]">Haul</span>
+        <span className="brand-word text-xs text-[var(--foreground)] sm:text-sm">Haul</span>
       </div>
 
       <div
-        className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+        className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 sm:gap-1"
         style={{ left: `${(USDC.x / 900) * 100}%`, top: `${(USDC.y / 420) * 100}%` }}
       >
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-white shadow-[0_8px_24px_rgba(12,18,34,0.08)] ring-1 ring-[var(--border)] sm:h-14 sm:w-14">
-          <UsdcLogo size={36} className="!ring-0" />
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-white shadow-[0_8px_24px_rgba(12,18,34,0.08)] ring-1 ring-[var(--border)] sm:h-14 sm:w-14">
+          <UsdcLogo size={28} className="!ring-0 sm:hidden" />
+          <UsdcLogo size={36} className="!ring-0 hidden sm:block" />
         </span>
-        <span className="num hidden text-[10px] text-[var(--muted-foreground)] sm:block">USDC</span>
+        <span className="num text-[9px] text-[var(--muted-foreground)] sm:text-[10px]">USDC</span>
       </div>
     </div>
   );
