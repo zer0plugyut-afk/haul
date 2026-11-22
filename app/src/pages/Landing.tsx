@@ -16,6 +16,7 @@ import {
 } from "kubai-icons-react";
 import { Logo } from "../components/Logo";
 import { Pour } from "../components/Pour";
+import { HeroChart } from "../components/HeroChart";
 import { PriceTape } from "../components/PriceTape";
 import { ConnectButton } from "../components/ConnectButton";
 import { HaulCard } from "../components/HaulCard";
@@ -176,6 +177,8 @@ function useHaulViews(): HaulView[] {
 export function Landing() {
   const views = useHaulViews();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [openPour, setOpenPour] = useState(0);
+  const [pourKey, setPourKey] = useState(0);
   const live = views.length;
   const tvl = views.reduce((s, v) => s + (v.tvl || 0), 0);
   const featured = [...views].sort((a, b) => b.tvl - a.tvl || b.createdAt - a.createdAt);
@@ -184,14 +187,15 @@ export function Landing() {
 
   return (
     <div className="min-h-dvh bg-white text-[var(--foreground)]">
-      <section className="hero-frame flex flex-col">
+      <section className="hero-frame">
         <div className="hero-glow" />
-        <div className="dot-grid pointer-events-none absolute inset-x-0 top-0 z-[1] h-[58%] opacity-70" />
+        <div className="dot-grid pointer-events-none absolute inset-x-0 top-0 z-[1] h-[70%] opacity-70" />
 
-        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center gap-4 px-5 py-5 sm:px-8">
+        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center gap-4 px-5 py-4 sm:px-8">
           <Logo href="/" />
           <nav className="ml-6 hidden items-center gap-6 text-sm text-[var(--muted-foreground)] md:flex">
             <a href="#how" className="hover:text-[var(--foreground)]">How it works</a>
+            <a href="#pour" className="hover:text-[var(--foreground)]">The pour</a>
             <a href="#flow" className="hover:text-[var(--foreground)]">The vault</a>
             <a href="#mainnet" className="hover:text-[var(--foreground)]">On mainnet</a>
             <Link to="/explore" className="hover:text-[var(--foreground)]">Explore</Link>
@@ -202,35 +206,30 @@ export function Landing() {
           </div>
         </header>
 
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-5 pb-12 pt-6 sm:px-8 sm:pt-8 lg:grid-cols-2 lg:gap-12 lg:pb-16">
-          <div className="text-center lg:text-left">
-            <motion.p
-              className="frosted mb-7 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-[var(--muted-foreground)]"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--blue-500)]" />
-              Tokenized stocks on Base
-            </motion.p>
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl items-start gap-10 px-5 pb-16 pt-4 sm:px-8 lg:grid-cols-2 lg:gap-14 lg:pb-20">
+          <div className="lg:pt-2">
             <motion.h1
-              className="text-hero max-w-xl lg:max-w-none"
+              className="text-hero max-w-xl"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             >
-              Pour your picks into <span className="text-[var(--blue-500)]">one haul.</span>
+              Pour your picks
+              <br />
+              into <span className="text-[var(--blue-500)]">one haul.</span>
+              <br />
+              <span className="text-[var(--muted-foreground)]">Your keys.</span>
             </motion.h1>
             <motion.p
-              className="mt-5 max-w-xl text-[17px] leading-relaxed text-[var(--muted-foreground)] lg:mx-0 mx-auto"
+              className="mt-5 max-w-lg text-[17px] leading-relaxed text-[var(--muted-foreground)]"
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.12 }}
             >
-              Pick two to six Coinbase stock tokens, set the weights, and mint a single fully-backed index. Anyone can
-              follow it. Redeem anytime, no house, no bets.
+              Pick two to six Coinbase stock tokens, set the weights, and mint a single fully-backed index. Anyone can follow it. Redeem anytime, no house, no bets.
             </motion.p>
             <motion.div
-              className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start"
+              className="mt-7 flex flex-wrap gap-3"
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.18 }}
@@ -238,21 +237,20 @@ export function Landing() {
               <Link to="/create" className="pill-cta inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
                 Start a haul <ArrowRight size={16} trigger="parent" />
               </Link>
-              <Link to="/explore" className="frosted inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
+              <Link to="/explore" className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--foreground)]/15 bg-white px-6 text-sm font-medium hover:bg-[var(--blue-50)]">
                 Explore hauls
               </Link>
             </motion.div>
-            <p className="fine mt-6 max-w-md mx-auto lg:mx-0">{DISCLAIMER}</p>
+            <p className="fine mt-5 max-w-md">{DISCLAIMER}</p>
           </div>
 
           <motion.div
-            className="relative mx-auto h-[min(420px,52dvh)] min-h-[280px] w-full max-w-xl lg:h-[min(560px,72dvh)]"
-            initial={{ opacity: 0, y: 20 }}
+            className="w-full"
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.7 }}
+            transition={{ delay: 0.16, duration: 0.7 }}
           >
-            <Pour />
-            <p className="fine pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2">Move your cursor to stir the haul</p>
+            <HeroChart view={heroCard} />
           </motion.div>
         </div>
       </section>
@@ -275,6 +273,56 @@ export function Landing() {
       </section>
 
       <div className="mx-auto max-w-6xl frame-rails">
+        <Strip />
+        <section id="pour" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
+          <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+            <div>
+              <p className="label text-[var(--accent-fg)]">The pour</p>
+              <h2 className="text-section mt-2">Pour it. The whole haul.</h2>
+              <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[var(--muted-foreground)]">
+                Names fall into the bag the same way a haul is minted: every official B20 you picked, in one token you can redeem in-kind.
+              </p>
+              <div className="pour-acc mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+                {STEPS.map((item, i) => {
+                  const open = openPour === i;
+                  return (
+                    <div key={item.title}>
+                      <button
+                        type="button"
+                        className="flex w-full items-center justify-between gap-4 py-4 text-left"
+                        aria-expanded={open}
+                        onClick={() => setOpenPour(open ? -1 : i)}
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="icon-well !h-10 !w-10 !rounded-xl">
+                            <item.icon size={20} variant="color" color="#0052FF" trigger="none" />
+                          </span>
+                          <span className="text-lg font-medium tracking-tight">{item.title}</span>
+                        </span>
+                        <span className={`num text-xl text-[var(--muted-foreground)] transition ${open ? "rotate-45" : ""}`}>+</span>
+                      </button>
+                      <div className={`overflow-hidden pb-4 text-sm leading-relaxed text-[var(--muted-foreground)] ${open ? "block" : "hidden"}`}>
+                        {item.text}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="pour-panel">
+              <div className="pour-stage">
+                <Pour key={pourKey} />
+              </div>
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-white/80">Move your cursor to stir the haul.</p>
+                <button type="button" className="pour-again" onClick={() => setPourKey((k) => k + 1)}>
+                  Pour again
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <Strip />
         <section id="how" className="scroll-mt-20 py-16 sm:py-24">
           <SectionHead
