@@ -50,19 +50,19 @@ export function SideNav() {
       <nav aria-label="Sections" className="side-nav">
         {LINKS.map((l) => (
           <Link key={l.href} to={l.href} aria-current={isOn(path, l.match) ? "page" : undefined} className="side-link">
-            <l.Icon size={20} variant="color" trigger="parent" />
+            <l.Icon size={20} variant="color" color="#0052FF" trigger="parent" />
             {l.label}
           </Link>
         ))}
         <div className="side-group">Learn</div>
         {LEARN.map((l) => (
           <Link key={l.href} to={l.href} aria-current={isOn(path, l.match) ? "page" : undefined} className="side-link">
-            <l.Icon size={20} variant="color" trigger="parent" />
+            <l.Icon size={20} variant="color" color="#0052FF" trigger="parent" />
             {l.label}
           </Link>
         ))}
         <a href={X_URL} target="_blank" rel="noopener noreferrer" className="side-link">
-          <AtSign size={20} variant="color" trigger="parent" />
+          <AtSign size={20} variant="color" color="#0052FF" trigger="parent" />
           X
         </a>
       </nav>
@@ -79,7 +79,7 @@ export function MobileTabs() {
         const on = isOn(path, l.match);
         return (
           <Link key={l.href} to={l.href} aria-current={on ? "page" : undefined} className="tab">
-            <l.Icon size={20} variant="color" trigger="parent" />
+            <l.Icon size={20} variant="color" color="#0052FF" trigger="parent" />
             {l.short}
           </Link>
         );

@@ -50,7 +50,7 @@ export function Select<T extends string | number>({
         onClick={() => setOpen((v) => !v)}
       >
         <span className="truncate">{label}</span>
-        <ChevronDown size={16} trigger="parent" className={`shrink-0 transition ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={16} color="#0052FF" trigger="parent" className={`shrink-0 transition ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <ul id={id} role="listbox" className="combo-menu">

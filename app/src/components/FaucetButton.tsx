@@ -57,7 +57,7 @@ export function FaucetButton({ className = "" }: { className?: string }) {
     <div className={`card card-pad space-y-3 ${className}`}>
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-fg)]">
-          <Faucet size={22} variant="color" trigger="none" />
+          <Faucet size={22} variant="color" color="#0052FF" trigger="none" />
         </span>
         <div className="min-w-0">
           <div className="font-semibold">Get test stocks</div>
@@ -98,7 +98,7 @@ export function FaucetButton({ className = "" }: { className?: string }) {
             }
           }}
         >
-          <Faucet size={16} variant="color" trigger="parent" />
+          <Faucet size={16} variant="color" color="#0052FF" trigger="parent" />
           {isPending || wait.isLoading ? "Dripping…" : wait.isSuccess ? "Test tokens received" : locked ? `Available in ${remainLabel}` : "Get test stocks"}
         </button>
       )}

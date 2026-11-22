@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { iconSrc } from "../lib/api";
 import { MOCKS, USDC_MAINNET, USDC_SEPOLIA, mockOf, type MockSymbol } from "../contracts";
+import usdcSrc from "../assets/usdc.svg";
 
 function isUsdc(symbol?: string, address?: string) {
   const sym = (symbol || "").toUpperCase();
@@ -50,19 +51,14 @@ export function TokenAvatar({
 
 export function UsdcLogo({ size = 28, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg
+    <img
+      src={usdcSrc}
       width={size}
       height={size}
-      viewBox="0 0 32 32"
-      className={`shrink-0 rounded-full ring-1 ring-[var(--border)] ${className}`}
+      alt=""
       aria-hidden
-    >
-      <circle cx="16" cy="16" r="16" fill="#2775CA" />
-      <path
-        fill="#fff"
-        d="M16.15 6.4c-5.3 0-8.7 2.65-8.7 2.65l.7 2.2s2.85-2.15 7.95-2.15c2.95 0 4.85 1.15 4.85 3.15 0 2.25-2.2 3.05-4.55 3.7-3.1.85-7.1 1.9-7.1 6.1 0 3.55 2.95 5.7 7.05 5.7 5.05 0 8.35-2.7 8.35-2.7l-.7-2.2s-2.75 2.2-7.6 2.2c-2.7 0-4.45-1.2-4.45-3.2 0-2.2 2.05-3 4.5-3.7 3.15-.9 7.15-2.15 7.15-6.15 0-3.7-3.15-5.6-7.45-5.6Z"
-      />
-    </svg>
+      className={`inline-block shrink-0 rounded-full ring-1 ring-[var(--border)] ${className}`}
+    />
   );
 }
 

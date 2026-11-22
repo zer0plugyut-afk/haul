@@ -202,55 +202,57 @@ export function Landing() {
           </div>
         </header>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-5 pb-16 pt-8 text-center sm:pt-14">
-          <motion.p
-            className="frosted mb-7 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-[var(--muted-foreground)]"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--blue-500)]" />
-            Tokenized stocks on Base
-          </motion.p>
-          <motion.h1
-            className="text-hero max-w-4xl"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          >
-            Pour your picks into <span className="text-[var(--blue-500)]">one haul.</span>
-          </motion.h1>
-          <motion.p
-            className="mt-5 max-w-xl text-[17px] leading-relaxed text-[var(--muted-foreground)]"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.12 }}
-          >
-            Pick two to six Coinbase stock tokens, set the weights, and mint a single fully-backed index. Anyone can
-            follow it. Redeem anytime, no house, no bets.
-          </motion.p>
-          <motion.div
-            className="mt-8 flex flex-wrap justify-center gap-3"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.18 }}
-          >
-            <Link to="/create" className="pill-cta inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
-              Start a haul <ArrowRight size={16} trigger="parent" />
-            </Link>
-            <Link to="/explore" className="frosted inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
-              Explore hauls
-            </Link>
-          </motion.div>
-          <p className="fine mt-6 max-w-md">{DISCLAIMER}</p>
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-5 pb-12 pt-6 sm:px-8 sm:pt-8 lg:grid-cols-2 lg:gap-12 lg:pb-16">
+          <div className="text-center lg:text-left">
+            <motion.p
+              className="frosted mb-7 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-[var(--muted-foreground)]"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--blue-500)]" />
+              Tokenized stocks on Base
+            </motion.p>
+            <motion.h1
+              className="text-hero max-w-xl lg:max-w-none"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            >
+              Pour your picks into <span className="text-[var(--blue-500)]">one haul.</span>
+            </motion.h1>
+            <motion.p
+              className="mt-5 max-w-xl text-[17px] leading-relaxed text-[var(--muted-foreground)] lg:mx-0 mx-auto"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.12 }}
+            >
+              Pick two to six Coinbase stock tokens, set the weights, and mint a single fully-backed index. Anyone can
+              follow it. Redeem anytime, no house, no bets.
+            </motion.p>
+            <motion.div
+              className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.18 }}
+            >
+              <Link to="/create" className="pill-cta inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
+                Start a haul <ArrowRight size={16} trigger="parent" />
+              </Link>
+              <Link to="/explore" className="frosted inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
+                Explore hauls
+              </Link>
+            </motion.div>
+            <p className="fine mt-6 max-w-md mx-auto lg:mx-0">{DISCLAIMER}</p>
+          </div>
 
           <motion.div
-            className="mt-10 w-full max-w-4xl"
+            className="relative mx-auto h-[min(420px,52dvh)] min-h-[280px] w-full max-w-xl lg:h-[min(560px,72dvh)]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.24, duration: 0.7 }}
+            transition={{ delay: 0.2, duration: 0.7 }}
           >
-            <HaulFlow />
-            <p className="fine mt-2">Official B20s on the left, USDC on the right — both settle into one haul token.</p>
+            <Pour />
+            <p className="fine pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2">Move your cursor to stir the haul</p>
           </motion.div>
         </div>
       </section>
@@ -310,6 +312,7 @@ export function Landing() {
           <Reveal className="px-5 pt-10 sm:px-8">
             <div className="rounded-[1.6rem] border border-[var(--line)] bg-[var(--blue-50)]/40 px-2 py-8 sm:px-8">
               <HaulFlow />
+              <p className="fine mt-3 text-center">Official B20s on the left, USDC on the right — both settle into one haul token.</p>
             </div>
           </Reveal>
         </section>
@@ -345,18 +348,6 @@ export function Landing() {
           </p>
         </section>
 
-        <Strip />
-        <section className="py-16 sm:py-24">
-          <SectionHead
-            eyebrow="Stir it"
-            title="A haul you can pour."
-            lede="The same idea, as motion: move your cursor and watch the names settle in the bag."
-          />
-          <div className="relative mx-auto mt-8 h-[min(520px,70dvh)] min-h-[320px] w-full max-w-3xl px-5 sm:px-8">
-            <Pour />
-            <p className="fine pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2">Move your cursor to stir the haul</p>
-          </div>
-        </section>
 
         {heroCard && (
           <>

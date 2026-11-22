@@ -296,7 +296,7 @@ export function Create() {
           </p>
         </div>
         <button type="button" className="btn btn-ghost shrink-0" onClick={applyDraft}>
-          <FileText size={16} trigger="parent" /> Use draft
+          <FileText size={16} color="#0052FF" trigger="parent" /> Use draft
         </button>
       </div>
 
@@ -312,7 +312,7 @@ export function Create() {
               className={`step ${i === step ? "is-on" : ""} ${i < step ? "is-done" : ""}`}
               onClick={() => i <= step && setStep(i)}
             >
-              <span className="step-num">{i < step ? <CircleCheck size={16} variant="color" trigger="none" /> : i + 1}</span>
+              <span className="step-num">{i < step ? <CircleCheck size={16} variant="color" color="#0052FF" trigger="none" /> : i + 1}</span>
               {label}
             </button>
           </li>
@@ -450,7 +450,7 @@ export function Create() {
           <div>
             <div className="label">Your fee, on buys only</div>
             <div className="mt-3 flex items-end gap-3">
-              <BadgePercent size={28} variant="color" trigger="none" />
+              <BadgePercent size={28} variant="color" color="#0052FF" trigger="none" />
               <div className="display text-6xl text-[var(--accent-fg)]">{feePct(feeBps)}</div>
             </div>
             <input

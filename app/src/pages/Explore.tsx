@@ -204,7 +204,7 @@ export function Explore() {
               See newest
             </button>
             <Link to="/create" className="btn btn-primary">
-              <CirclePlus size={18} variant="color" trigger="parent" /> Make one
+              <CirclePlus size={18} variant="color" color="#0052FF" trigger="parent" /> Make one
             </Link>
           </div>
         </div>

@@ -188,7 +188,7 @@ export function BuyPanel({
                   rel="noopener noreferrer"
                   className={`mt-2 inline-flex items-center gap-1.5 font-semibold text-[var(--accent-fg)] hover:underline ${!address || usdcBal === 0n ? "rounded-full bg-white px-3 py-1.5 ring-1 ring-[var(--border)]" : ""}`}
                 >
-                  <Faucet size={16} variant="color" trigger="parent" />
+                  <Faucet size={16} variant="color" color="#0052FF" trigger="parent" />
                   Get test USDC
                 </a>
                 {(!address || usdcBal === 0n) && (
