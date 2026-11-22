@@ -19,19 +19,20 @@ import { Pour } from "../components/Pour";
 import { PriceTape } from "../components/PriceTape";
 import { ConnectButton } from "../components/ConnectButton";
 import { HaulCard } from "../components/HaulCard";
+import { HaulFlow } from "../components/HaulFlow";
 import { haulAbi, haulFactoryAbi } from "../abi";
 import {
   DISCLAIMER,
   EXPLORER,
   FACTORY_ADDRESS,
+  MOCK_BY_SEPOLIA,
   MOCK_LIST,
   X_URL,
   ZAPPER_ADDRESS,
 } from "../contracts";
 import { fetchStocks, type Stock } from "../lib/api";
-import { compact, usd } from "../lib/format";
+import { compact } from "../lib/format";
 import { computeWeights, priceMap, type HaulView } from "../lib/hauls";
-import { MOCK_BY_SEPOLIA } from "../contracts";
 
 const STEPS = [
   { icon: CirclePlus, title: "Pick 2–6 stocks", text: "Official Coinbase B20s on Base. Set frozen weights that sum to 100%." },
@@ -85,14 +86,18 @@ function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; 
 
 function SectionHead({ eyebrow, title, lede }: { eyebrow: string; title: ReactNode; lede: string }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2 lg:items-end">
+    <div className="grid gap-4 px-5 sm:px-8 lg:grid-cols-2 lg:items-end">
       <div>
         <p className="label text-[var(--accent-fg)]">{eyebrow}</p>
-        <h2 className="display mt-2 text-[clamp(32px,5vw,52px)] leading-tight">{title}</h2>
+        <h2 className="text-section mt-2">{title}</h2>
       </div>
-      <p className="max-w-lg text-lg leading-relaxed text-[var(--muted-foreground)] lg:justify-self-end">{lede}</p>
+      <p className="max-w-lg text-[17px] leading-relaxed text-[var(--muted-foreground)] lg:justify-self-end">{lede}</p>
     </div>
   );
+}
+
+function Strip() {
+  return <div className="strip-pattern h-8 border-y border-[var(--line)]" aria-hidden />;
 }
 
 function useHaulViews(): HaulView[] {
@@ -165,212 +170,293 @@ export function Landing() {
   const row = featured.slice(0, 3);
 
   return (
-    <div className="min-h-dvh bg-white">
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Logo href="/" />
-          <nav className="flex items-center gap-2">
-            <a href="#how" className="app-nav-link hidden sm:inline">How it works</a>
-            <Link to="/explore" className="app-nav-link hidden sm:inline">Explore</Link>
-            <a href="#faq" className="app-nav-link hidden sm:inline">FAQ</a>
-            <ConnectButton />
-          </nav>
-        </div>
-      </header>
-      <PriceTape />
+    <div className="min-h-dvh bg-white text-[var(--foreground)]">
+      <section className="hero-frame flex flex-col">
+        <div className="hero-glow" />
+        <div className="dot-grid pointer-events-none absolute inset-x-0 top-0 z-[1] h-[58%] opacity-70" />
 
-      <section className="relative mx-auto grid min-h-[calc(100dvh-8rem)] max-w-6xl items-center gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
-        <div className="relative z-10 space-y-6">
-          <motion.p className="label text-[var(--accent-fg)]" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center gap-4 px-5 py-5 sm:px-8">
+          <Logo href="/" />
+          <nav className="ml-6 hidden items-center gap-6 text-sm text-[var(--muted-foreground)] md:flex">
+            <a href="#how" className="hover:text-[var(--foreground)]">How it works</a>
+            <a href="#flow" className="hover:text-[var(--foreground)]">The vault</a>
+            <Link to="/explore" className="hover:text-[var(--foreground)]">Explore</Link>
+            <a href="#faq" className="hover:text-[var(--foreground)]">FAQ</a>
+          </nav>
+          <div className="ml-auto">
+            <ConnectButton />
+          </div>
+        </header>
+
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-5 pb-16 pt-8 text-center sm:pt-14">
+          <motion.p
+            className="frosted mb-7 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-[var(--muted-foreground)]"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--blue-500)]" />
             Tokenized stocks on Base
           </motion.p>
           <motion.h1
-            className="display text-[clamp(48px,9vw,92px)]"
+            className="text-hero max-w-4xl"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ delay: 0.05, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           >
-            Pour your picks into one haul.
+            Pour your picks into <span className="text-[var(--blue-500)]">one haul.</span>
           </motion.h1>
           <motion.p
-            className="max-w-xl text-lg leading-relaxed text-[var(--muted-foreground)]"
-            initial={{ opacity: 0, y: 12 }}
+            className="mt-5 max-w-xl text-[17px] leading-relaxed text-[var(--muted-foreground)]"
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.12 }}
           >
             Pick two to six Coinbase stock tokens, set the weights, and mint a single fully-backed index. Anyone can
             follow it. Redeem anytime, no house, no bets.
           </motion.p>
-          <motion.div className="flex flex-wrap gap-3" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}>
-            <Link to="/create" className="btn btn-primary">
+          <motion.div
+            className="mt-8 flex flex-wrap justify-center gap-3"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.18 }}
+          >
+            <Link to="/create" className="pill-cta inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
               Start a haul <ArrowRight size={16} trigger="parent" />
             </Link>
-            <Link to="/explore" className="btn btn-ghost">Explore hauls</Link>
+            <Link to="/explore" className="frosted inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
+              Explore hauls
+            </Link>
           </motion.div>
-          <p className="fine max-w-md">{DISCLAIMER}</p>
-        </div>
-        <div className="relative h-[min(620px,70dvh)] min-h-[380px]">
-          <Pour />
-          <p className="fine pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2">Move your cursor to stir the haul</p>
+          <p className="fine mt-6 max-w-md">{DISCLAIMER}</p>
+
+          <motion.div
+            className="mt-10 w-full max-w-4xl"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.24, duration: 0.7 }}
+          >
+            <HaulFlow />
+            <p className="fine mt-2">Official B20s on the left, USDC on the right — both settle into one haul token.</p>
+          </motion.div>
         </div>
       </section>
 
-      <section className="border-y border-[var(--border)] bg-[var(--muted)]">
-        <div className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-[var(--border)] px-4 sm:px-6">
+      <PriceTape />
+
+      <section className="border-y border-[var(--line)] bg-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-[var(--line)] frame-rails">
           {[
             { k: "Live hauls", v: live ? String(live) : "—" },
             { k: "Official B20s", v: String(MOCK_LIST.length) },
             { k: "TVL (testnet)", v: tvl ? compact(tvl) : "—" },
           ].map((s) => (
-            <div key={s.k} className="px-4 py-6 sm:px-8 sm:py-8">
+            <div key={s.k} className="px-4 py-7 sm:px-8 sm:py-9">
               <div className="label">{s.k}</div>
-              <div className="display mt-1 text-3xl sm:text-4xl text-[var(--accent-fg)]">{s.v}</div>
+              <div className="text-section mt-1 text-[var(--blue-500)] !text-[clamp(1.75rem,3vw,2.75rem)]">{s.v}</div>
             </div>
           ))}
         </div>
       </section>
 
-      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 space-y-10 px-4 py-16 sm:px-6 sm:py-24">
-        <SectionHead
-          eyebrow="How it works"
-          title="Pack it. Hold it. Your keys."
-          lede="A haul is just a vault: the stocks go in, one ERC-20 comes out, and redeem unwinds it. Fees only land on the way in."
-        />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <Reveal key={s.title} delay={i * 0.06} className="card card-pad space-y-3">
-              <div className="flex items-center justify-between">
-                <s.icon size={28} variant="color" trigger="none" />
-                <span className="num text-[11px] text-[var(--muted-foreground)]">0{i + 1}</span>
-              </div>
-              <h3 className="display text-xl leading-tight">{s.title}</h3>
-              <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">{s.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {heroCard && (
-        <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+      <div className="mx-auto max-w-6xl frame-rails">
+        <Strip />
+        <section id="how" className="scroll-mt-20 py-16 sm:py-24">
           <SectionHead
-            eyebrow="A haul, in one card"
-            title="Fully backed, publicly followable."
-            lede="Each haul shows its mix, fee, and how the basket would have done versus the market. Open any card to mint or redeem."
+            eyebrow="How it works"
+            title="Pack it. Hold it. Your keys."
+            lede="A haul is just a vault: the stocks go in, one ERC-20 comes out, and redeem unwinds it. Fees only land on the way in."
           />
-          <div className="relative mx-auto mt-10 max-w-md">
-            <motion.div
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative z-10"
-            >
-              <HaulCard haul={heroCard} i={0} />
-            </motion.div>
-            <div className="pointer-events-none absolute inset-4 -z-0 translate-x-4 translate-y-6 rounded-3xl bg-[var(--blue-50)]" aria-hidden />
-          </div>
-        </section>
-      )}
-
-      {row.length > 0 && (
-        <section className="mx-auto max-w-6xl space-y-8 px-4 py-16 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHead eyebrow="Live on Sepolia" title="Featured hauls." lede="Demo indexes packed from the official B20 list. Same contracts the app uses." />
-            <Link to="/explore" className="btn btn-ghost shrink-0">
-              See all <ArrowRight size={16} trigger="parent" />
-            </Link>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {row.map((h, i) => (
-              <Reveal key={h.address} delay={i * 0.08}>
-                <HaulCard haul={h} i={i} />
+          <div className="mt-10 grid border-y border-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((s, i) => (
+              <Reveal
+                key={s.title}
+                delay={i * 0.06}
+                className={`feature-cell flex min-h-64 flex-col gap-8 p-6 sm:p-8 ${i < 3 ? "lg:border-r lg:border-[var(--line)]" : ""} ${i % 2 === 0 ? "sm:border-r sm:border-[var(--line)] lg:border-r" : ""}`}
+              >
+                <div className="icon-well">
+                  <s.icon size={26} variant="color" trigger="none" />
+                </div>
+                <div className="mt-auto">
+                  <div className="num mb-2 text-[11px] text-[var(--muted-foreground)]">0{i + 1}</div>
+                  <h3 className="text-xl font-medium tracking-tight">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">{s.text}</p>
+                </div>
               </Reveal>
             ))}
           </div>
         </section>
-      )}
 
-      <section className="border-y border-[var(--border)] bg-[var(--muted)]">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2">
-          <Reveal className="card card-pad space-y-4">
-            <HandCoins size={32} variant="color" trigger="none" />
-            <h3 className="display text-3xl">Creators earn on the way in.</h3>
-            <p className="leading-relaxed text-[var(--muted-foreground)]">
+        <Strip />
+        <section id="flow" className="scroll-mt-20 py-16 sm:py-24">
+          <SectionHead
+            eyebrow="The vault"
+            title="Stocks in. One token out."
+            lede="Each haul is fully backed. Component tokens — and, when you buy with USDC, the dollars that purchase them — settle into a single ERC-20 you can redeem in kind."
+          />
+          <Reveal className="px-5 pt-10 sm:px-8">
+            <div className="rounded-[1.6rem] border border-[var(--line)] bg-[var(--blue-50)]/40 px-2 py-8 sm:px-8">
+              <HaulFlow />
+            </div>
+          </Reveal>
+        </section>
+
+        <Strip />
+        <section className="py-16 sm:py-24">
+          <SectionHead
+            eyebrow="Stir it"
+            title="A haul you can pour."
+            lede="The same idea, as motion: move your cursor and watch the names settle in the bag."
+          />
+          <div className="relative mx-auto mt-8 h-[min(520px,70dvh)] min-h-[320px] w-full max-w-3xl px-5 sm:px-8">
+            <Pour />
+            <p className="fine pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2">Move your cursor to stir the haul</p>
+          </div>
+        </section>
+
+        {heroCard && (
+          <>
+            <Strip />
+            <section className="py-16 sm:py-24">
+              <SectionHead
+                eyebrow="A haul, in one card"
+                title="Fully backed, publicly followable."
+                lede="Each haul shows its mix, fee, and how the basket would have done versus the market. Open any card to mint or redeem."
+              />
+              <div className="relative mx-auto mt-10 max-w-md px-5 sm:px-0">
+                <motion.div
+                  animate={{ y: [0, -10, 0] }}
+                  transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                  className="relative z-10"
+                >
+                  <HaulCard haul={heroCard} i={0} />
+                </motion.div>
+                <div className="pointer-events-none absolute inset-4 -z-0 translate-x-4 translate-y-6 rounded-3xl bg-[var(--blue-50)]" aria-hidden />
+              </div>
+            </section>
+          </>
+        )}
+
+        {row.length > 0 && (
+          <>
+            <Strip />
+            <section className="space-y-8 py-16 sm:py-24">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <SectionHead eyebrow="Live on Sepolia" title="Featured hauls." lede="Demo indexes packed from the official B20 list. Same contracts the app uses." />
+                <Link to="/explore" className="frosted mx-5 inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium sm:mx-8">
+                  See all <ArrowRight size={16} trigger="parent" />
+                </Link>
+              </div>
+              <div className="grid gap-4 px-5 sm:px-8 md:grid-cols-3">
+                {row.map((h, i) => (
+                  <Reveal key={h.address} delay={i * 0.08}>
+                    <HaulCard haul={h} i={i} />
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        <Strip />
+        <section className="grid gap-px bg-[var(--line)] sm:grid-cols-2">
+          <Reveal className="feature-cell flex flex-col gap-5 bg-white p-8 sm:p-12">
+            <div className="icon-well">
+              <HandCoins size={26} variant="color" trigger="none" />
+            </div>
+            <h3 className="text-section !text-[clamp(1.6rem,3vw,2.25rem)]">Creators earn on the way in.</h3>
+            <p className="max-w-md leading-relaxed text-[var(--muted-foreground)]">
               Set a fee between 0% and 1% when you publish. It is taken in haul tokens on every mint, then frozen. The
               platform takes 0.25%. There is no fee to redeem.
             </p>
           </Reveal>
-          <Reveal delay={0.08} className="card card-pad space-y-4">
-            <PackageCheck size={32} variant="color" trigger="none" />
-            <h3 className="display text-3xl">Holders keep the underlying.</h3>
-            <p className="leading-relaxed text-[var(--muted-foreground)]">
+          <Reveal delay={0.08} className="feature-cell flex flex-col gap-5 bg-white p-8 sm:p-12">
+            <div className="icon-well">
+              <PackageCheck size={26} variant="color" trigger="none" />
+            </div>
+            <h3 className="text-section !text-[clamp(1.6rem,3vw,2.25rem)]">Holders keep the underlying.</h3>
+            <p className="max-w-md leading-relaxed text-[var(--muted-foreground)]">
               Every haul token is backed by the stocks in the vault. Dividends, if any, accrue through the token
               multiplier. Redeem and the basket comes back to your wallet, in-kind — never as a cash IOU.
             </p>
           </Reveal>
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-6xl space-y-10 px-4 py-16 sm:px-6 sm:py-24">
-        <SectionHead
-          eyebrow="Security"
-          title="Built so you can leave."
-          lede="Mint can pause. Redeem cannot. The contracts that matter are verified, capped, and allowlisted."
-        />
-        <div className="grid gap-4 md:grid-cols-3">
-          {TRUST.map((s, i) => (
-            <Reveal key={s.title} delay={i * 0.06} className="card card-pad space-y-3">
-              <s.icon size={28} variant="color" trigger="none" />
-              <h3 className="display text-xl">{s.title}</h3>
-              <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">{s.text}</p>
-            </Reveal>
-          ))}
-        </div>
-        <p className="fine">
-          Factory{" "}
-          <a className="num text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${FACTORY_ADDRESS}`} target="_blank" rel="noreferrer">
-            {FACTORY_ADDRESS.slice(0, 6)}…{FACTORY_ADDRESS.slice(-4)}
-          </a>{" "}
-          · Zapper{" "}
-          <a className="num text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${ZAPPER_ADDRESS}`} target="_blank" rel="noreferrer">
-            {ZAPPER_ADDRESS.slice(0, 6)}…{ZAPPER_ADDRESS.slice(-4)}
-          </a>{" "}
-          · Sourcify exact match · Base Sepolia
-        </p>
-      </section>
-
-      <section id="faq" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6 sm:pb-24">
-        <SectionHead eyebrow="FAQ" title="Questions, answered." lede="Short version: it is a vault, not a fund, and this deployment is testnet only." />
-        <div className="mt-10 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-          {FAQ.map((f, i) => (
-            <div key={f.q}>
-              <button
-                type="button"
-                onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                className="flex w-full items-center justify-between gap-4 py-5 text-left text-lg"
-                aria-expanded={openFaq === i}
+        <Strip />
+        <section className="py-16 sm:py-24">
+          <SectionHead
+            eyebrow="Security"
+            title="Built so you can leave."
+            lede="Mint can pause. Redeem cannot. The contracts that matter are verified, capped, and allowlisted."
+          />
+          <div className="mt-10 grid border-y border-[var(--line)] md:grid-cols-3">
+            {TRUST.map((s, i) => (
+              <Reveal
+                key={s.title}
+                delay={i * 0.06}
+                className={`feature-cell flex min-h-56 flex-col gap-6 p-6 sm:p-8 ${i < 2 ? "md:border-r md:border-[var(--line)]" : ""}`}
               >
-                {f.q}
-                <span className={`num text-xl text-[var(--muted-foreground)] transition ${openFaq === i ? "rotate-45" : ""}`}>+</span>
-              </button>
-              <motion.div initial={false} animate={{ height: openFaq === i ? "auto" : 0, opacity: openFaq === i ? 1 : 0 }} className="overflow-hidden">
-                <p className="max-w-2xl pb-5 text-sm leading-relaxed text-[var(--muted-foreground)]">{f.a}</p>
-              </motion.div>
-            </div>
-          ))}
-        </div>
-      </section>
+                <div className="icon-well">
+                  <s.icon size={26} variant="color" trigger="none" />
+                </div>
+                <div className="mt-auto">
+                  <h3 className="text-xl font-medium tracking-tight">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">{s.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <p className="fine px-5 pt-6 sm:px-8">
+            Factory{" "}
+            <a className="num text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${FACTORY_ADDRESS}`} target="_blank" rel="noreferrer">
+              {FACTORY_ADDRESS.slice(0, 6)}…{FACTORY_ADDRESS.slice(-4)}
+            </a>{" "}
+            · Zapper{" "}
+            <a className="num text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${ZAPPER_ADDRESS}`} target="_blank" rel="noreferrer">
+              {ZAPPER_ADDRESS.slice(0, 6)}…{ZAPPER_ADDRESS.slice(-4)}
+            </a>{" "}
+            · Sourcify exact match · Base Sepolia
+          </p>
+        </section>
 
-      <footer className="border-t border-[var(--border)] bg-[var(--blue-50)]">
-        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-20 text-center sm:px-6">
+        <Strip />
+        <section id="faq" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
+          <SectionHead eyebrow="FAQ" title="Questions, answered." lede="Short version: it is a vault, not a fund, and this deployment is testnet only." />
+          <div className="mt-10 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+            {FAQ.map((f, i) => (
+              <div key={f.q}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  className="flex w-full items-center justify-between gap-4 py-5 text-left text-lg font-medium tracking-tight"
+                  aria-expanded={openFaq === i}
+                >
+                  {f.q}
+                  <span className={`num text-xl font-normal text-[var(--muted-foreground)] transition ${openFaq === i ? "rotate-45" : ""}`}>+</span>
+                </button>
+                <motion.div initial={false} animate={{ height: openFaq === i ? "auto" : 0, opacity: openFaq === i ? 1 : 0 }} className="overflow-hidden">
+                  <p className="max-w-2xl pb-5 text-sm leading-relaxed text-[var(--muted-foreground)]">{f.a}</p>
+                </motion.div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <footer className="relative isolate overflow-hidden border-t border-[var(--line)]">
+        <div className="hero-glow opacity-80" />
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center px-5 py-24 text-center sm:px-6">
           <p className="label text-[var(--accent-fg)]">Ready when you are</p>
-          <h2 className="display mt-3 max-w-2xl text-[clamp(36px,6vw,64px)] leading-tight">Pour the names you already believe in.</h2>
+          <h2 className="text-section mt-3 max-w-2xl">Pour the names you already believe in.</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/create" className="btn btn-primary">
+            <Link to="/create" className="pill-cta inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
               Start a haul <ArrowRight size={16} trigger="parent" />
             </Link>
-            <Link to="/explore" className="btn btn-ghost">Explore hauls</Link>
+            <Link to="/explore" className="frosted inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
+              Explore hauls
+            </Link>
           </div>
         </div>
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pb-8 text-xs text-[var(--muted-foreground)] sm:px-6">
+        <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 pb-8 text-xs text-[var(--muted-foreground)] sm:px-6">
           <Logo href="/" />
           <div className="flex flex-wrap gap-4">
             <Link to="/docs" className="hover:text-[var(--foreground)]">Docs</Link>

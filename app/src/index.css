@@ -3,6 +3,7 @@
 @theme inline {
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-rounded: "Quicksand", "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -65,9 +66,28 @@ a { color: inherit; text-decoration: none; }
 
 .display {
   font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+.brand-word {
+  font-family: var(--font-rounded);
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.text-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 1rem + 5.5vw, 4.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+.text-section {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.58rem + 1.85vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 400;
 }
 .label {
   font-size: 11px;
@@ -418,3 +438,123 @@ a { color: inherit; text-decoration: none; }
 }
 .combo-opt:hover,
 .combo-opt.is-on { background: var(--muted); color: var(--foreground); }
+
+
+/* ---------- Landing, after WrenAI + Signal Desk ---------- */
+.hero-frame {
+  min-height: 100svh;
+  background: #ffffff;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+}
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  animation: glow-breathe 9s ease-in-out infinite alternate;
+  background:
+    radial-gradient(ellipse 92% 56% at 50% 112%,
+      var(--blue-100) 0%,
+      color-mix(in oklab, var(--blue-100) 80%, transparent) 28%,
+      color-mix(in oklab, var(--blue-200) 35%, transparent) 52%,
+      color-mix(in oklab, var(--blue-400) 12%, transparent) 74%,
+      transparent 100%),
+    radial-gradient(ellipse 80% 80% at 6% 108%,
+      color-mix(in oklab, var(--blue-400) 28%, transparent) 0%,
+      color-mix(in oklab, var(--blue-500) 10%, transparent) 46%,
+      transparent 72%),
+    radial-gradient(ellipse 64% 86% at 104% 62%,
+      color-mix(in oklab, var(--blue-200) 40%, transparent) 0%,
+      color-mix(in oklab, var(--blue-400) 14%, transparent) 48%,
+      transparent 72%);
+}
+@keyframes glow-breathe {
+  from { opacity: 0.82; }
+  to { opacity: 1; }
+}
+.dot-grid {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--blue-500) 18%, var(--border)) 1px, transparent 1.5px);
+  background-size: 18px 18px;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 70% 100% at 50% 0%, #000 10%, transparent 75%);
+}
+.strip-pattern {
+  background-image: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 11px);
+}
+.frame-rails {
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.pill-cta {
+  background: var(--blue-500);
+  color: #fff;
+  border: 0;
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--blue-500) 28%, transparent);
+}
+.pill-cta:hover { background: var(--blue-600); }
+.frosted {
+  background: color-mix(in oklab, #fff 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.feature-cell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #fff;
+  transition: background 400ms ease;
+}
+@media (hover: hover) {
+  .feature-cell:hover { background: var(--blue-50); }
+}
+.icon-well {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  background: var(--blue-50);
+  color: var(--blue-600);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--blue-500) 12%, transparent);
+}
+
+/* Token → haul flow diagram */
+.haul-flow { width: 100%; height: auto; overflow: visible; }
+.haul-flow-line {
+  fill: none;
+  stroke: color-mix(in oklab, var(--blue-500) 28%, var(--border));
+  stroke-width: 1.6;
+}
+.haul-flow-beam {
+  fill: none;
+  stroke: var(--blue-500);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 28 220;
+  animation: haul-beam 2.8s ease-in-out infinite;
+}
+.haul-flow-node { transform-box: fill-box; transform-origin: center; }
+.haul-flow-hub-ring {
+  fill: none;
+  stroke: var(--blue-400);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: haul-ripple 3.6s ease-out infinite;
+}
+@keyframes haul-beam {
+  from { stroke-dashoffset: 248; }
+  to { stroke-dashoffset: -248; }
+}
+@keyframes haul-ripple {
+  0% { transform: scale(1); opacity: 0.55; }
+  70% { opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow, .haul-flow-beam, .haul-flow-hub-ring { animation: none; }
+  .haul-flow-beam { opacity: 0; }
+}

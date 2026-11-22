@@ -14,7 +14,7 @@ export function Logo({ href = "/", className = "" }: { href?: string; className?
   const inner = (
     <span className={`inline-flex items-center gap-2 font-semibold tracking-tight ${className}`}>
       <Mark />
-      <span className="text-[17px]">Haul</span>
+      <span className="brand-word text-[18px]">Haul</span>
     </span>
   );
   return href ? <Link to={href} aria-label="Haul home">{inner}</Link> : inner;
