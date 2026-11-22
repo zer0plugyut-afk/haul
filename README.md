@@ -6,8 +6,6 @@ Creator-made indexes of Coinbase tokenized stocks on Base. Pick two to six offic
 
 Built for Base’s [Stocks Maxxing](https://www.base.org/stocksmaxxing) contest (Track 3: Programmable Stock Markets).
 
-**Live app (Base Sepolia):** [https://haul-production-94d962c0.up.railway.app](https://haul-production-94d962c0.up.railway.app)
-
 > Historical numbers are not forecasts. Tokenized stocks give price exposure only. The product is not available to US persons or restricted regions. These contracts are a testnet demo, not an audit, and they are not deployed on mainnet.
 
 ## Screenshots
@@ -198,7 +196,6 @@ If you find a vulnerability, contact the maintainer via [X @hack_sometimes](http
 
 ## Links
 
-- Live app: [https://haul-production-94d962c0.up.railway.app](https://haul-production-94d962c0.up.railway.app)
 - X: [@hack_sometimes](https://x.com/hack_sometimes)
 - Contest: [Stocks Maxxing](https://www.base.org/stocksmaxxing) · [#StocksMaxxing](https://x.com/search?q=%23StocksMaxxing)
 - Base: [@buildonbase](https://x.com/buildonbase)
