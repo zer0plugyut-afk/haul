@@ -76,6 +76,30 @@ flowchart LR
   Haul -->|pro-rata stocks| User
 ```
 
+## How it works on mainnet
+
+This repository’s live deployment is **Base Sepolia only**. We are not deploying Haul to Base mainnet from this repo until the Aerodrome adapter below is implemented and reviewed. The section exists so a judge can see exactly what changes, and what does not.
+
+**Testnet (what is live now).** Buy-with-USDC goes through `HaulZapper` and a `MockDex`. The buyer approves official Circle USDC on Base Sepolia (`0x036CbD53842c5426634e7929541eC2318f3dCF7e`) to the zapper. `mintWithUsdc(haul, amount, maxUsdc, deadline)` pulls USDC, buys each mock B20 from the MockDex at the last official reference price, mints the haul, and sends the tokens on (fees in haul tokens on mint). Redeem is in-kind.
+
+**Mainnet (what we will plug in).** The vault, mint, fees, and redeem stay the same. The only swap leg that changes is “USDC → each component stock token.” On Base mainnet those components are official Coinbase B20s, and USDC is native USDC `0x833589fCD6eDb6E08f4c7C32D2913A12F3EF7c97`. There is no MockDex. In its place, the zapper (or a thin router adapter it calls) swaps USDC into each component through **Aerodrome** — its router contract and/or its routing API — with explicit slippage limits.
+
+### Step-by-step mainnet flow
+
+1. **Approve USDC.** The buyer approves mainnet USDC to the zapper (or permit, if we add it) for `maxUsdc`.
+2. **Route each leg through Aerodrome.** For each haul component, the zapper requests an Aerodrome route (USDC → that B20). Routes may be direct or multi-hop, as Aerodrome’s router or API returns.
+3. **Swap with slippage and a deadline.** Each swap is executed on Aerodrome’s router with a minimum amount out derived from the quote and a slippage cap, plus the same transaction deadline we already use on testnet. If any leg would exceed slippage or miss the deadline, the whole zap reverts. No partial mint.
+4. **Mint the haul.** The zapper now holds the required component balances, calls `Haul.mint`, and the vault pulls those tokens 1:1 against the haul shares.
+5. **Take fees.** Creator fee (0–1%, frozen at publish) and the 0.25% platform fee are taken in haul tokens on mint, same as testnet.
+6. **Redeem stays in-kind.** Burning haul tokens always returns the underlying B20s pro rata. There is no USDC redeem path, on testnet or mainnet. Minting may be paused; redeem is never paused.
+
+### How the Aerodrome swap will be implemented
+
+- **Contract / interface.** Keep the zapper’s external API (`quoteMint` / `mintWithUsdc(haul, amount, maxUsdc, deadline)`). Replace the MockDex call site with an `IAerodromeRouter` (or a small adapter) so `HaulFactory` and `Haul` do not change.
+- **Routing.** Use Aerodrome’s official router contract and, if helpful, their routing API to choose hops. Quote on-chain or via the API, then execute the same route in the zap.
+- **Slippage.** `maxUsdc` remains the global cap. Per-leg `amountOutMin` is computed from the quote and a configured slippage bps. Deadline stays a parameter of `mintWithUsdc`.
+- **What changes from the MockDex.** MockDex is a testnet price-oracle shop: one pool, last official NAV, no real AMM. Aerodrome is a live Base AMM: real USDC, real B20 liquidity, real price impact, and router-driven routes. Icons, names, and display NAVs can still come from Coinbase’s tokenized-stocks API; the execution price on mainnet is the Aerodrome fill, not the mock.
+
 ## Features
 
 - Build-your-own index of 2–6 official Coinbase B20 tokenized stocks, with frozen weights.
@@ -93,7 +117,7 @@ flowchart LR
 
 Coinbase tokenized stocks (B20s) are the official, onchain form of these names on Base. Icons, names, and NAVs in the app come from Coinbase’s tokenized-stocks API, and each Sepolia mock is mapped to its real Base mainnet B20 address so the UI always shows the official metadata. Haul is a programmable wrapper around that list: you compose a basket, the vault holds the tokens, and you keep the keys.
 
-This deployment stays on **Base Sepolia**. Mocks stand in for the twenty liquid B20s used in the demo. They are not issuer-backed securities. A mainnet zap would route through Aerodrome or Uniswap with native USDC, and is not part of this repository.
+This deployment stays on **Base Sepolia**. Mocks stand in for the twenty liquid B20s used in the demo. They are not issuer-backed securities. A mainnet zap would replace the MockDex with Aerodrome (router contract or API) and native USDC; the vault, fees, and in-kind redeem stay the same. See [How it works on mainnet](#how-it-works-on-mainnet). We are not deploying to mainnet from this repository until that adapter is implemented and reviewed.
 
 ## Contracts (Base Sepolia)
 

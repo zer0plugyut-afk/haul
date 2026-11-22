@@ -41,6 +41,15 @@ const STEPS = [
   { icon: PackageCheck, title: "Redeem in-kind", text: "Burn the haul and get the underlying stocks back, pro-rata. No house, no bets." },
 ];
 
+const MAINNET = [
+  { icon: HandCoins, title: "Approve USDC", text: "The buyer approves native Base USDC to the zapper for maxUsdc — the same entry point as testnet." },
+  { icon: ArrowRight, title: "Swap on Aerodrome", text: "Each component is bought USDC → B20 through Aerodrome’s router or routing API. Direct or multi-hop, as the route returns." },
+  { icon: ShieldCheck, title: "Slippage and a deadline", text: "Every leg has an amountOutMin from the quote plus a slippage cap, and the zap carries a deadline. One failed leg reverts the whole mint." },
+  { icon: PackageCheck, title: "Mint the haul", text: "Once the zapper holds the components, it calls Haul.mint. The vault, weights, and share math do not change." },
+  { icon: BadgePercent, title: "Fees on mint", text: "Creator fee (0–1%) and the 0.25% platform fee are taken in haul tokens on the way in, same as Sepolia." },
+  { icon: LockOpen, title: "Redeem stays in-kind", text: "Burn haul tokens, receive the underlying B20s pro rata. There is no USDC redeem path on testnet or mainnet." },
+];
+
 const TRUST = [
   { icon: ShieldCheck, title: "Pausable mint", text: "A pauser can halt new mints. The vault stays solvent; existing holders are not trapped." },
   { icon: LockOpen, title: "Redeem always on", text: "Redeem stays available even when minting is paused. You can always exit in-kind." },
@@ -63,6 +72,10 @@ const FAQ = [
   {
     q: "Can minting be paused?",
     a: "Yes. The owner or pauser can pause minting globally or on a single haul. Redeem is never paused. Testnet minting may still work when official NAVs look stale over a weekend.",
+  },
+  {
+    q: "What changes on mainnet?",
+    a: "The vault, mint, fees, and in-kind redeem stay the same. The only swap leg that changes is USDC to each stock token: on Sepolia the zapper buys from a MockDex; on mainnet that call is replaced by Aerodrome’s router or routing API, with slippage limits and a deadline. This site’s contracts stay on Base Sepolia until that adapter is implemented and reviewed.",
   },
   {
     q: "Who can use Haul?",
@@ -180,6 +193,7 @@ export function Landing() {
           <nav className="ml-6 hidden items-center gap-6 text-sm text-[var(--muted-foreground)] md:flex">
             <a href="#how" className="hover:text-[var(--foreground)]">How it works</a>
             <a href="#flow" className="hover:text-[var(--foreground)]">The vault</a>
+            <a href="#mainnet" className="hover:text-[var(--foreground)]">On mainnet</a>
             <Link to="/explore" className="hover:text-[var(--foreground)]">Explore</Link>
             <a href="#faq" className="hover:text-[var(--foreground)]">FAQ</a>
           </nav>
@@ -291,13 +305,44 @@ export function Landing() {
           <SectionHead
             eyebrow="The vault"
             title="Stocks in. One token out."
-            lede="Each haul is fully backed. Component tokens — and, when you buy with USDC, the dollars that purchase them — settle into a single ERC-20 you can redeem in kind."
+            lede="Each haul is fully backed. On Sepolia, USDC buys go through a MockDex. On mainnet the same zapper would swap USDC into each B20 through Aerodrome, then mint. Redeem stays in-kind."
           />
           <Reveal className="px-5 pt-10 sm:px-8">
             <div className="rounded-[1.6rem] border border-[var(--line)] bg-[var(--blue-50)]/40 px-2 py-8 sm:px-8">
               <HaulFlow />
             </div>
           </Reveal>
+        </section>
+
+
+        <Strip />
+        <section id="mainnet" className="scroll-mt-20 py-16 sm:py-24">
+          <SectionHead
+            eyebrow="On mainnet"
+            title="Same vault. Aerodrome does the swap."
+            lede="Sepolia uses HaulZapper plus a MockDex so you can try a USDC buy today. On Base mainnet, the MockDex is replaced by Aerodrome — its router contract or routing API. Everything else stays the same."
+          />
+          <div className="mt-10 grid border-y border-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
+            {MAINNET.map((s, i) => (
+              <Reveal
+                key={s.title}
+                delay={i * 0.05}
+                className={`feature-cell flex min-h-56 flex-col gap-8 border-[var(--line)] p-6 sm:p-8 ${i % 2 === 0 ? "sm:border-r" : ""} ${i < 3 ? "lg:border-b" : ""} ${i % 3 !== 2 ? "lg:border-r" : ""}`}
+              >
+                <div className="icon-well">
+                  <s.icon size={26} variant="color" trigger="none" />
+                </div>
+                <div className="mt-auto">
+                  <div className="num mb-2 text-[11px] text-[var(--muted-foreground)]">0{i + 1}</div>
+                  <h3 className="text-xl font-medium tracking-tight">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">{s.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <p className="fine px-5 pt-6 sm:px-8">
+            Live contracts stay on Base Sepolia until the Aerodrome adapter is implemented and reviewed. Native mainnet USDC is 0x8335…7c97.
+          </p>
         </section>
 
         <Strip />
