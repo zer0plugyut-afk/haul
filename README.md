@@ -12,6 +12,10 @@ Built for Base’s [Stocks Maxxing](https://www.base.org/stocksmaxxing) contest 
 
 ## Screenshots
 
+The landing hero — the bag rises beside the headline as official B20s pour in. Move your cursor to stir it.
+
+![Landing](docs/shots/landing.png)
+
 Explore — trending hauls, type and max-fee filters, live cards.
 
 ![Explore](docs/shots/explore.png)
