@@ -1,4 +1,4 @@
-import { Bot, KeyRound, ShieldCheck, SlidersHorizontal } from "kubai-icons-react";
+import { Bot, Gauge, KeyRound, ShieldCheck } from "kubai-icons-react";
 
 export function Agent() {
   return (
@@ -61,7 +61,7 @@ export function Agent() {
       <section className="space-y-4">
         <div className="flex items-center gap-3">
           <div className="icon-well">
-            <SlidersHorizontal size={22} variant="color" color="#0052FF" trigger="none" />
+            <Gauge size={22} variant="color" color="#0052FF" trigger="none" />
           </div>
           <h2 className="text-xl font-semibold tracking-tight">Limits you would set</h2>
         </div>
