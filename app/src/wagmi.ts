@@ -1,16 +1,7 @@
-import { connectorsForWallets, getDefaultConfig } from "@rainbow-me/rainbowkit";
-import {
-  braveWallet,
-  coinbaseWallet as rkCoinbaseWallet,
-  injectedWallet,
-  metaMaskWallet,
-  rabbyWallet,
-  rainbowWallet,
-  safeWallet,
-  walletConnectWallet,
-} from "@rainbow-me/rainbowkit/wallets";
+import { getDefaultConfig } from "@rainbow-me/rainbowkit";
 import { http, fallback, createConfig } from "wagmi";
 import { baseSepolia } from "wagmi/chains";
+import { coinbaseWallet, injected } from "wagmi/connectors";
 
 const PUBLIC_RPCS = [
   "https://sepolia.base.org",
@@ -34,18 +25,12 @@ const transports = { [baseSepolia.id]: transport() };
 const projectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID?.trim();
 const shared = { ssr: false, batch: { multicall: { wait: 16 } } as const };
 
-const connectors = connectorsForWallets(
-  [
-    {
-      groupName: "Popular",
-      wallets: projectId
-        ? [rkCoinbaseWallet, metaMaskWallet, rainbowWallet, walletConnectWallet, rabbyWallet, braveWallet, safeWallet, injectedWallet]
-        : [rkCoinbaseWallet, metaMaskWallet, rainbowWallet, rabbyWallet, braveWallet, safeWallet, injectedWallet],
-    },
-  ],
-  { appName, projectId: projectId || "haul-sepolia" },
-);
-
 export const config = projectId
   ? getDefaultConfig({ appName, projectId, chains, transports, ...shared })
-  : createConfig({ chains, connectors, transports, ...shared });
+  : createConfig({
+      chains,
+      connectors: [injected(), coinbaseWallet({ appName, preference: { options: "all" } })],
+      multiInjectedProviderDiscovery: true,
+      transports,
+      ...shared,
+    });
