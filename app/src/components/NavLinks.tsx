@@ -5,6 +5,7 @@ import {
   Briefcase,
   TrendingUp,
   BookOpen,
+  Bot,
   TriangleAlert,
   Scroll,
   AtSign,
@@ -19,6 +20,7 @@ const LINKS = [
 ];
 
 const LEARN = [
+  { href: "/agent", label: "Agent mode", match: ["/agent"], Icon: Bot, soon: true },
   { href: "/thesis", label: "Thesis", match: ["/thesis"], Icon: TrendingUp },
   { href: "/docs", label: "Docs", match: ["/docs"], Icon: BookOpen },
   { href: "/risk", label: "Risks", match: ["/risk"], Icon: TriangleAlert },
@@ -58,7 +60,14 @@ export function SideNav() {
         {LEARN.map((l) => (
           <Link key={l.href} to={l.href} aria-current={isOn(path, l.match) ? "page" : undefined} className="side-link">
             <l.Icon size={20} variant="color" color="#0052FF" trigger="parent" />
-            {l.label}
+            <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
+              {l.label}
+              {"soon" in l && l.soon ? (
+                <span className="num shrink-0 rounded-full bg-[var(--blue-50)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--blue-600)]">
+                  Soon
+                </span>
+              ) : null}
+            </span>
           </Link>
         ))}
         <a href={X_URL} target="_blank" rel="noopener noreferrer" className="side-link">

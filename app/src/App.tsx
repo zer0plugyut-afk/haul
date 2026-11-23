@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import { Create } from "./pages/Create";
+import { Agent } from "./pages/Agent";
 import { Docs } from "./pages/Docs";
 import { Explore } from "./pages/Explore";
 import { HaulPage } from "./pages/HaulPage";
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/portfolio" element={<Portfolio />} />
         <Route path="/h/:address" element={<HaulPage />} />
         <Route path="/thesis" element={<Thesis />} />
+        <Route path="/agent" element={<Agent />} />
         <Route path="/docs" element={<Docs />} />
         <Route path="/risk" element={<Risks />} />
         <Route path="/terms" element={<Terms />} />
