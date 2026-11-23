@@ -302,6 +302,8 @@ a { color: inherit; text-decoration: none; }
   to { opacity: 1; transform: none; }
 }
 .tape {
+  position: relative;
+  z-index: 0;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   background: #fff;
