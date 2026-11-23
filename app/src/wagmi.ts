@@ -1,4 +1,3 @@
-import { getDefaultConfig } from "@rainbow-me/rainbowkit";
 import { http, fallback, createConfig } from "wagmi";
 import { baseSepolia } from "wagmi/chains";
 import { coinbaseWallet, injected } from "wagmi/connectors";
@@ -19,24 +18,18 @@ function transport() {
   return fallback(rpcList().map((url) => http(url, { batch: true })));
 }
 
-const projectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID?.trim();
 const appName = "Haul";
 const chains = [baseSepolia] as const;
-const transports = { [baseSepolia.id]: transport() };
 
-export const config = projectId
-  ? getDefaultConfig({
-      appName,
-      projectId,
-      chains,
-      transports,
-      ssr: false,
-      batch: { multicall: { wait: 16 } },
-    })
-  : createConfig({
-      chains,
-      connectors: [injected(), coinbaseWallet({ appName })],
-      ssr: false,
-      batch: { multicall: { wait: 16 } },
-      transports,
-    });
+/** Base Account + the Base/Coinbase extension (preference all), and MetaMask/injected for the demo path. */
+export const config = createConfig({
+  chains,
+  connectors: [
+    coinbaseWallet({ appName, preference: { options: "all" } }),
+    injected({ target: "metaMask", shimDisconnect: true }),
+  ],
+  multiInjectedProviderDiscovery: false,
+  ssr: false,
+  batch: { multicall: { wait: 16 } },
+  transports: { [baseSepolia.id]: transport() },
+});
