@@ -10,6 +10,7 @@ import {
   Scroll,
   AtSign,
   UsersRound,
+  Landmark,
 } from "kubai-icons-react";
 import { DISCLAIMER, X_URL } from "../contracts";
 import { Logo } from "./Logo";
@@ -19,6 +20,7 @@ const LINKS = [
   { href: "/create", label: "Create", short: "Create", match: ["/create"], Icon: CirclePlus },
   { href: "/portfolio", label: "Portfolio", short: "Hauls", match: ["/portfolio"], Icon: Briefcase },
   { href: "/creators", label: "Creators", short: "Creators", match: ["/creators"], Icon: UsersRound },
+  { href: "/collateral", label: "Collateral", short: "Collateral", match: ["/collateral"], Icon: Landmark },
 ];
 
 const LEARN = [

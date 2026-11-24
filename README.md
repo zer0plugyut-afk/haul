@@ -66,7 +66,7 @@ The app publishes a public **Creators** page that ranks haul creators by the bac
 
 ## Hauls as collateral
 
-Every haul is a standard ERC-20. On mainnet, any haul could be listed on a Morpho permissionless market with an appropriate oracle so it could be posted as collateral. That market and oracle are **not built** in this demo.
+Every haul is a standard ERC-20, so it can be listed as collateral on Morpho. This demo does that live on Base Sepolia against the canonical Morpho Blue deployment: an isolated market with Circle USDC as the loan token, the EVEN haul as collateral, a HaulNavOracle that prices the haul from its MockDex NAV, Morpho’s AdaptiveCurve IRM, and a 77% LLTV. The app’s Collateral page reads the live market (supplied, borrowed, LTV, health) and lets a connected wallet deposit EVEN and borrow USDC. On mainnet the same pattern would use a production NAV oracle; this market is a testnet prototype only.
 
 
 ```mermaid

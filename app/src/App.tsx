@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
+import { Collateral } from "./pages/Collateral";
 import { Create } from "./pages/Create";
 import { Creator } from "./pages/Creator";
 import { Creators } from "./pages/Creators";
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/create" element={<Create />} />
         <Route path="/portfolio" element={<Portfolio />} />
         <Route path="/creators" element={<Creators />} />
+        <Route path="/collateral" element={<Collateral />} />
         <Route path="/creators/:address" element={<Creator />} />
         <Route path="/h/:address" element={<HaulPage />} />
         <Route path="/thesis" element={<Thesis />} />

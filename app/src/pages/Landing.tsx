@@ -13,6 +13,9 @@ import {
   LockOpen,
   PackageCheck,
   ShieldCheck,
+  Repeat,
+  ChartLine,
+  UsersRound,
 } from "kubai-icons-react";
 import { Logo } from "../components/Logo";
 import { Pour } from "../components/Pour";
@@ -49,6 +52,12 @@ const MAINNET = [
   { icon: PackageCheck, title: "Mint the haul", text: "Once the zapper holds the components, it calls Haul.mint. The vault, weights, and share math do not change." },
   { icon: BadgePercent, title: "Fees on mint", text: "Creator fee (0–1%) and the 0.25% platform fee are taken in haul tokens on the way in, same as Sepolia." },
   { icon: LockOpen, title: "Redeem stays in-kind", text: "Burn haul tokens, receive the underlying B20s pro rata. There is no USDC redeem path on testnet or mainnet." },
+];
+
+const PROGRAMMABLE = [
+  { icon: Repeat, title: "Auto-rebalance", text: "Each haul has frozen target weights and a 5% drift band. Anyone can call rebalance() once a name drifts past the band. Swaps go through MockDex with a slippage cap, and the caller is paid a 0.10% USDC keeper reward.", href: "/explore", cta: "See hauls" },
+  { icon: ChartLine, title: "Live NAV vs mint price", text: "Every haul page shows NAV from the vault’s holdings next to the MockDex mint price, and a backtest at target weights — the same history API as the hero chart.", href: "/explore", cta: "Open a haul" },
+  { icon: UsersRound, title: "Creator leaderboard", text: "Creators are ranked by the backtested performance of their hauls, then by estimated fees earned on mints. Each creator has a public page.", href: "/creators", cta: "View leaders" },
 ];
 
 const TRUST = [
@@ -197,6 +206,7 @@ export function Landing() {
             <a href="#how" className="hover:text-[var(--foreground)]">How it works</a>
             <a href="#pour" className="hover:text-[var(--foreground)]">The pour</a>
             <a href="#flow" className="hover:text-[var(--foreground)]">The vault</a>
+            <a href="#programmable" className="hover:text-[var(--foreground)]">Programmable</a>
             <a href="#mainnet" className="hover:text-[var(--foreground)]">On mainnet</a>
             <Link to="/explore" className="hover:text-[var(--foreground)]">Explore</Link>
             <a href="#faq" className="hover:text-[var(--foreground)]">FAQ</a>
@@ -365,6 +375,36 @@ export function Landing() {
           </Reveal>
         </section>
 
+
+        <Strip />
+        <section id="programmable" className="scroll-mt-20 py-16 sm:py-24">
+          <SectionHead
+            eyebrow="Programmable"
+            title="Weights that can move. Value you can read. Creators you can rank."
+            lede="A haul is an ERC-20 index token: it can rebalance in public, show a live NAV against the mint price, and appear on a creator leaderboard."
+          />
+          <div className="mt-10 grid border-y border-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
+            {PROGRAMMABLE.map((s, i) => (
+              <Reveal
+                key={s.title}
+                delay={i * 0.05}
+                className={`feature-cell flex min-h-64 flex-col gap-8 border-[var(--line)] p-6 sm:p-8 ${i < 2 ? "lg:border-r" : ""} ${i === 0 ? "sm:border-r" : ""}`}
+              >
+                <div className="icon-well">
+                  <s.icon size={26} variant="color" color="#0052FF" trigger="none" />
+                </div>
+                <div className="mt-auto">
+                  <div className="num mb-2 text-[11px] text-[var(--muted-foreground)]">0{i + 1}</div>
+                  <h3 className="text-xl font-medium tracking-tight">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">{s.text}</p>
+                  <Link to={s.href} className="mt-5 inline-block text-sm font-medium text-[var(--accent-fg)] hover:underline">
+                    {s.cta}
+                  </Link>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
         <Strip />
         <section id="mainnet" className="scroll-mt-20 py-16 sm:py-24">

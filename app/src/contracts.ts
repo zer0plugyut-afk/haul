@@ -11,6 +11,14 @@ export const DEX_ADDRESS = "0xEF22aeA1897b58e64f7d7a198b160ABdEaa7654D" as const
 export const ZAPPER_ADDRESS = "0x916985d6367C57FA4F9Bf991401739AF8bF20823" as const;
 export const DEPLOYER = "0x38A9D3dB2Daf0f623c0b9777B64d3Fbc42e444Ad" as const;
 
+/** Canonical Morpho Blue on Base Sepolia (same CREATE2 address as other Morpho deployments). */
+export const MORPHO_ADDRESS = "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb" as const;
+export const MORPHO_IRM = "0x46415998764C29aB2a25CbeA6254146D50D22687" as const;
+export const MORPHO_ORACLE = "0x74aE64020f26659c7dC5D09FC2A6d3e75680b22D" as const;
+export const MORPHO_LLTV = 770000000000000000n;
+export const MORPHO_MARKET_ID = "0x1a4ca20df2c1d0d70f16cd073606f582911cbb0b556f142a1f5933ffa31af1cd" as const;
+export const EVEN_ADDRESS = "0x36392Ec3Eb0C189a02AAD540363b587e96575fDA" as const;
+
 /** Circle's official USDC on Base Sepolia (6 decimals). */
 export const USDC_SEPOLIA = "0x036CbD53842c5426634e7929541eC2318f3dCF7e" as const;
 /** Native USDC on Base mainnet — the token a production zap would use via Aerodrome/Uniswap. */
