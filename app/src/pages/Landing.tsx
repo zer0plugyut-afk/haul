@@ -346,7 +346,11 @@ export function Landing() {
                 className={`feature-cell flex min-h-64 flex-col gap-8 border-[var(--line)] p-6 sm:p-8 ${i < 2 ? "lg:border-r" : ""} ${i === 0 ? "sm:border-r" : ""}`}
               >
                 <div className="icon-well">
-                  <s.icon size={26} variant="color" color="#0052FF" trigger="none" />
+                  {s.icon === "morpho" ? (
+                    <img src={morphoMark} alt="" width={26} height={26} />
+                  ) : (
+                    <s.icon size={26} variant="color" color="#0052FF" trigger="none" />
+                  )}
                 </div>
                 <div className="mt-auto">
                   <div className="num mb-2 text-[11px] text-[var(--muted-foreground)]">0{i + 1}</div>
