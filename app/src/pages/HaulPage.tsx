@@ -110,7 +110,7 @@ export function HaulPage() {
     staleTime: 5 * 60_000,
   });
 
-  const stale = (stocks.data ?? []).some((s) => symbols.includes(s.symbol) && isNavStale(s.nav_price_updated_at));
+  const stale = (stocks.data ?? []).some((s) => symbols.includes(s.symbol) && s.nav_source === "chainlink" && isNavStale(s.nav_price_updated_at));
   const creatorHoldPct = supply > 0n && creatorBal.data != null ? Number((creatorBal.data * 10000n) / supply) / 100 : 0;
   const createdLabel = createdAt
     ? new Date(createdAt * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
