@@ -44,12 +44,30 @@ Buy with USDC — quote, slippage cap, and a deadline, routed through the testne
 
 ## How it works
 
-1. **Create.** You pick two to six official Coinbase B20 symbols, freeze the weights, write a thesis, and set a creator fee (0–1%, default 0.5%). The factory deploys a new Haul token. The mix never changes: each haul token is always backed by a fixed number of units of each component.
+1. **Create.** You pick two to six official Coinbase B20 symbols, freeze the weights, write a thesis, and set a creator fee (0–1%, default 0.5%). The factory deploys a new Haul token. Target weights are frozen at creation. Units per haul start from those weights and are updated only when a public rebalance lands.
 2. **Mint.** You deposit those exact component amounts (ceiling-rounded) and receive newly minted haul tokens. A creator fee and a 0.25% platform fee are paid in those newly minted tokens; you receive the rest. The vault stays fully backed. On Sepolia you can also pay with official Circle USDC: the zapper buys the components from a MockDex, mints, and sends you the haul tokens.
 3. **Value.** The on-chain value of a haul is the vault: the component tokens it holds. Display prices come from Coinbase’s tokenized-stocks NAV (and Chainlink total-return feeds where they exist). When the official NAV is unpublished — a weekend or holiday — the UI falls back to a Yahoo last close and flags the feed as stale. Coinbase B20s expose a `multiplier` that already folds dividends and corporate actions into that official NAV, so a haul’s displayed value moves with the issuer’s total-return figure without a separate on-chain rebate. Historical backtests in the app use daily closes and currently ignore dividends and fees.
 4. **Redeem.** You burn haul tokens and receive your pro-rata (floor-rounded) share of every underlying stock, back in your wallet. Redeem is free, always in-kind, and **cannot be paused**.
 
 Minting can be paused globally or per haul (for example when the official NAV is stale). A pause also blocks USDC buys. Redeem always works. Neither the factory nor its owner can withdraw component inventory.
+
+
+## Auto-rebalance
+
+Each haul stores frozen **target weights** and a drift band (default 5%). As component prices move, live weights can drift. Once the largest gap versus target exceeds the band, **anyone** may call `rebalance()`. On Sepolia the vault sells overweight names and buys underweight names through MockDex, with a 1% slippage cap, then writes the new units-per-haul so mint and redeem stay fully backed. The caller is paid a 0.10% USDC keeper reward from the sell proceeds. Nested components are not supported. On mainnet the same path would route through Aerodrome or Uniswap.
+
+## Live value
+
+A haul's on-chain value is the vault: the component tokens it holds. The haul page shows **NAV per token** from those holdings at official Coinbase (or stale Yahoo) prices, next to the **MockDex mint price** — what it currently costs to buy one haul token in Circle USDC on Sepolia — and the premium or discount between them. Each haul also has a historical backtest at its target weights, using the same `/api/backtest` path as the landing hero.
+
+## Creator leaderboard
+
+The app publishes a public **Creators** page that ranks haul creators by the backtested performance of their hauls, then by estimated creator fees earned on minted supply (valued at current NAV). Each creator has a simple public page with their hauls, fees, and performance.
+
+## Hauls as collateral
+
+Every haul is a standard ERC-20. On mainnet, any haul could be listed on a Morpho permissionless market with an appropriate oracle so it could be posted as collateral. That market and oracle are **not built** in this demo.
+
 
 ```mermaid
 flowchart LR

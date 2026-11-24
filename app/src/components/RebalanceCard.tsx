@@ -105,8 +105,7 @@ export function RebalanceCard({
         </p>
       )}
 
-      {err && <p className="callout callout-warn">{err}</p>}
-      {hash && <TxAlert hash={hash} />}
+      {err && <TxAlert message={err} onDismiss={() => setErr("")} />}
       {!address ? (
         <ConnectButton />
       ) : (

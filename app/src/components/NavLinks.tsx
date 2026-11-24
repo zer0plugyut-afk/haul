@@ -9,6 +9,7 @@ import {
   TriangleAlert,
   Scroll,
   AtSign,
+  UsersRound,
 } from "kubai-icons-react";
 import { DISCLAIMER, X_URL } from "../contracts";
 import { Logo } from "./Logo";
@@ -17,6 +18,7 @@ const LINKS = [
   { href: "/explore", label: "Explore", short: "Explore", match: ["/explore", "/h"], Icon: Search },
   { href: "/create", label: "Create", short: "Create", match: ["/create"], Icon: CirclePlus },
   { href: "/portfolio", label: "Portfolio", short: "Hauls", match: ["/portfolio"], Icon: Briefcase },
+  { href: "/creators", label: "Creators", short: "Creators", match: ["/creators"], Icon: UsersRound },
 ];
 
 const LEARN = [
