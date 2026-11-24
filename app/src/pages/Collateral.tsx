@@ -165,7 +165,7 @@ export function Collateral() {
           decimals={6}
           label="USDC"
           disabled={!address}
-          max={maxBorrow}
+          max={address ? maxBorrow : undefined}
           meta={address ? `LTV ${(ltv * 100).toFixed(1)}% · Health ${health == null ? "—" : health.toFixed(2)}` : undefined}
           onGo={async (write, amt) => {
             await write({
