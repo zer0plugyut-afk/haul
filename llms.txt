@@ -1,6 +1,6 @@
 # Haul
 
-> Creator-made indexes of Coinbase tokenized stocks on Base. Pick two to six official B20s, freeze target weights, and mint a fully-backed ERC-20 haul. Redeem is in-kind and free. Demo on Base Sepolia only (mock B20s + official Circle USDC). Built for Base Stocks Maxxing, Track 3: Programmable Stock Markets.
+> Creator-made indexes of Coinbase tokenized stocks on Base. Pick two to six official B20s, freeze target weights, and mint a fully-backed ERC-20 haul. Redeem is in-kind and free. Demo on Base Sepolia (mock B20s + official Circle USDC), plus a small unaudited Base mainnet deployment (official B20s, native USDC, Aerodrome). Built for Base Stocks Maxxing, Track 3: Programmable Stock Markets.
 
 The live demo URL is kept private (not listed here). Use this repo and the Base Sepolia addresses below. Do not invent RPC endpoints or secrets.
 
@@ -53,7 +53,7 @@ The live demo URL is kept private (not listed here). Use this repo and the Base 
 4. Buy with official Circle USDC via the zapper, or with mock stocks from the faucet; redeem is always in-kind.
 5. On EVEN, check weights and `rebalance()` when the 5% band is breached.
 6. On `/collateral`, read the Morpho market and (if funded) deposit EVEN and borrow USDC.
-7. Do not deploy to mainnet, do not request or print keys or RPC URLs, and do not publish the live app URL.
+7. Do not request or print keys or RPC URLs, and do not publish the live app URL. Use the in-app network switch for Sepolia vs mainnet.
 
 ## Trust notes
 

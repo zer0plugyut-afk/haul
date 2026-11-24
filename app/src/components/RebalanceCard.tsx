@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAccount, useReadContracts, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { haulAbi } from "../abi";
-import { EXPLORER } from "../contracts";
+import { useAddresses } from "../lib/net";
 import { friendlyError } from "../lib/errors";
 import { ConnectButton } from "./ConnectButton";
 import { StockLogo } from "./StockLogo";
@@ -14,6 +14,7 @@ export function RebalanceCard({
   haul: `0x${string}`;
   symbols: string[];
 }) {
+  const { explorer } = useAddresses();
   const { address } = useAccount();
   const { writeContractAsync, data: hash, isPending } = useWriteContract();
   const receipt = useWaitForTransactionReceipt({ hash });
@@ -120,7 +121,7 @@ export function RebalanceCard({
           </button>
         )}
         {hash && (
-          <a className="fine text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
+          <a className="fine text-[var(--accent-fg)] hover:underline" href={`${explorer}/tx/${hash}`} target="_blank" rel="noreferrer">
             View transaction
           </a>
         )}

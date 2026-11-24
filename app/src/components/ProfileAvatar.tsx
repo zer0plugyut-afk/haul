@@ -1,0 +1,59 @@
+import { useEffect, useState } from "react";
+
+const sizes = { sm: 24, md: 32, lg: 44, xl: 64 } as const;
+
+const ROBOHASH_SET = "set1";
+
+/** Image address for a seed. The seed is a lowercased wallet address, never an email or a name. */
+export function robohashUrl(seed: string, px: number) {
+  return `https://robohash.org/${encodeURIComponent(seed)}?set=${ROBOHASH_SET}&size=${px * 2}x${px * 2}`;
+}
+
+type ProfileAvatarProps = {
+  seed?: string;
+  /** Used for the accessible label and the fallback letter. */
+  name: string;
+  size?: keyof typeof sizes;
+  className?: string;
+};
+
+/** Robot avatar with a shimmer while it loads and a letter fallback if the image service is down. */
+export function ProfileAvatar({ seed, name, size = "md", className = "" }: ProfileAvatarProps) {
+  const px = sizes[size];
+  const [state, setState] = useState<"loading" | "ready" | "failed">(seed ? "loading" : "failed");
+  useEffect(() => {
+    setState(seed ? "loading" : "failed");
+  }, [seed]);
+  const letterSource = name.replace(/^0x/i, "").trim();
+  const letter = (letterSource.charAt(0) || name.trim().charAt(0) || "?").toUpperCase();
+
+  return (
+    <span
+      role="img"
+      aria-label={`${name} avatar`}
+      style={{ width: px, height: px }}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--foreground)]/[0.06] text-[var(--muted-foreground)] ${className}`}
+    >
+      {state === "loading" && <span className="absolute inset-0 animate-pulse bg-[var(--foreground)]/[0.08]" aria-hidden />}
+      {state === "failed" && (
+        <span className="font-medium" style={{ fontSize: Math.max(10, px * 0.42) }}>
+          {letter}
+        </span>
+      )}
+      {seed && state !== "failed" && (
+        <img
+          src={robohashUrl(seed, px)}
+          alt=""
+          width={px}
+          height={px}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={() => setState("ready")}
+          onError={() => setState("failed")}
+          className={`relative size-full object-cover transition-opacity duration-200 ${state === "ready" ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+    </span>
+  );
+}

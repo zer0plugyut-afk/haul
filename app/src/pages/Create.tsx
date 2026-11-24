@@ -15,11 +15,8 @@ import {
   ASSET_GROUPS,
   DEFAULT_CREATOR_FEE_BPS,
   DEFAULT_MIN_BUY_USD,
-  FACTORY_ADDRESS,
   MOCK_LIST,
   PLATFORM_FEE_BPS,
-  USDC_SEPOLIA,
-  ZAPPER_ADDRESS,
   zapDeadline,
   type MockSymbol,
   type MockToken,
@@ -28,6 +25,8 @@ import { fetchBacktest, fetchStocks, underlyingTicker, type Backtest, type Stock
 import { isEligible } from "../lib/eligibility";
 import { friendlyError } from "../lib/errors";
 import { requestMintApproval } from "../lib/approval";
+import { useAddresses } from "../lib/net";
+import { tokenAddress } from "../contracts";
 import { feePct, usd } from "../lib/format";
 import {
   HORIZON_LABEL,
@@ -81,6 +80,7 @@ function evenSplit(ids: MockSymbol[]): PickItem[] {
 }
 
 export function Create() {
+  const { factory, zapper, usdc, chainId, network } = useAddresses();
   const nav = useNavigate();
   const { address } = useAccount();
   const client = usePublicClient();
@@ -206,20 +206,20 @@ export function Create() {
     setErr("");
     try {
       if (!client) throw new Error("No client");
-      const tokens = picks.map((p) => catalog.find((m) => m.symbol === p.symbol)!.sepolia);
+      const tokens = picks.map((p) => tokenAddress(catalog.find((m) => m.symbol === p.symbol)!, network));
       const units = unitsFor(picks);
       const rawBps = picks.map((p) => Math.round((p.weight / totalW) * 10_000));
       const drift = rawBps.reduce((s, n) => s + n, 0) - 10_000;
       if (rawBps.length) rawBps[0] -= drift;
       const createHash = await writeContractAsync({
-        address: FACTORY_ADDRESS,
+        address: factory,
         abi: haulFactoryAbi,
         functionName: "createHaul",
         args: [name, symbol.toUpperCase(), tagline, tokens, units, rawBps.map((n) => n), 500, feeBps, parseUnits(String(minBuy), 18), horizonOnChain(horizon)],
       });
       await client.waitForTransactionReceipt({ hash: createHash });
       const created = (await client.readContract({
-        address: FACTORY_ADDRESS,
+        address: factory,
         abi: haulFactoryAbi,
         functionName: "creatorHauls",
         args: [address],
@@ -247,15 +247,15 @@ export function Create() {
       try {
         if (pay === "usdc") {
           const quote = (await client.readContract({
-            address: ZAPPER_ADDRESS,
+            address: zapper,
             abi: haulZapperAbi,
             functionName: "quoteMint",
             args: [haul, gross],
           })) as readonly [bigint, readonly bigint[]];
           const max = quote[0] + quote[0] / 50n;
-          await writeContractAsync({ address: USDC_SEPOLIA, abi: mockStockAbi, functionName: "approve", args: [ZAPPER_ADDRESS, max] });
-          const approval = await requestMintApproval(address!, haul);
-          await writeContractAsync({ address: ZAPPER_ADDRESS, abi: haulZapperAbi, functionName: "mintWithUsdc", args: [haul, gross, max, approval.deadline, approval.signature] });
+          await writeContractAsync({ address: usdc, abi: mockStockAbi, functionName: "approve", args: [zapper, max] });
+          const approval = await requestMintApproval(address!, haul, chainId);
+          await writeContractAsync({ address: zapper, abi: haulZapperAbi, functionName: "mintWithUsdc", args: [haul, gross, max, approval.deadline, approval.signature] });
         } else {
           for (const token of tokens) {
             await writeContractAsync({ address: token, abi: mockStockAbi, functionName: "approve", args: [haul, 2n ** 255n] });

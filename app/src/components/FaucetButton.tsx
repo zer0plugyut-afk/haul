@@ -3,7 +3,8 @@ import { formatUnits } from "viem";
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { Faucet } from "kubai-icons-react";
 import { faucetAbi } from "../abi";
-import { FAUCET_ADDRESS, MOCK_LIST, mockOf } from "../contracts";
+import { MOCK_LIST, mockOf } from "../contracts";
+import { useAddresses } from "../lib/net";
 import { friendlyError } from "../lib/errors";
 import { ConnectButton } from "./ConnectButton";
 import { TokenLogo } from "./StockLogo";
@@ -13,16 +14,18 @@ const DEFAULT_DRIP = 10n * 10n ** 8n;
 const DEFAULT_COOLDOWN = 24 * 60 * 60;
 
 export function FaucetButton({ className = "" }: { className?: string }) {
+  const { faucet, network } = useAddresses();
+  if (network === "mainnet" || !faucet) return null;
   const { address } = useAccount();
   const { writeContractAsync, data: hash, isPending } = useWriteContract();
   const wait = useWaitForTransactionReceipt({ hash });
   const [err, setErr] = useState("");
 
-  const amountQ = useReadContract({ address: FAUCET_ADDRESS, abi: faucetAbi, functionName: "dripAmount" });
-  const coolQ = useReadContract({ address: FAUCET_ADDRESS, abi: faucetAbi, functionName: "cooldown" });
-  const listQ = useReadContract({ address: FAUCET_ADDRESS, abi: faucetAbi, functionName: "tokenList" });
+  const amountQ = useReadContract({ address: faucet, abi: faucetAbi, functionName: "dripAmount" });
+  const coolQ = useReadContract({ address: faucet, abi: faucetAbi, functionName: "cooldown" });
+  const listQ = useReadContract({ address: faucet, abi: faucetAbi, functionName: "tokenList" });
   const lastQ = useReadContract({
-    address: FAUCET_ADDRESS,
+    address: faucet,
     abi: faucetAbi,
     functionName: "lastDrip",
     args: address ? [address] : undefined,
@@ -92,7 +95,7 @@ export function FaucetButton({ className = "" }: { className?: string }) {
           onClick={async () => {
             setErr("");
             try {
-              await writeContractAsync({ address: FAUCET_ADDRESS, abi: faucetAbi, functionName: "drip" });
+              await writeContractAsync({ address: faucet, abi: faucetAbi, functionName: "drip" });
             } catch (e) {
               setErr(friendlyError(e));
             }

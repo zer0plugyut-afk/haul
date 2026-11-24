@@ -3,9 +3,11 @@ import { isAddress } from "viem";
 import { backtestReturn, feesEarnedUsd, useHauls } from "../lib/useHauls";
 import { compact, pct, shortAddr, usd } from "../lib/format";
 import { StockLogo } from "../components/StockLogo";
-import { EXPLORER } from "../contracts";
+import { useAddresses } from "../lib/net";
+import { ProfileAvatar } from "../components/ProfileAvatar";
 
 export function Creator() {
+  const { explorer } = useAddresses();
   const { address } = useParams();
   const creator = address && isAddress(address) ? (address as `0x${string}`) : undefined;
   const { views, bts, loading } = useHauls();
@@ -24,9 +26,12 @@ export function Creator() {
             Leaderboard
           </Link>
         </p>
-        <h1 className="display mt-2 break-all text-[clamp(28px,5vw,52px)]">{shortAddr(creator)}</h1>
+        <h1 className="display mt-2 flex flex-wrap items-center gap-3 break-all text-[clamp(28px,5vw,52px)]">
+          <ProfileAvatar seed={creator.toLowerCase()} name={shortAddr(creator)} size="lg" />
+          {shortAddr(creator)}
+        </h1>
         <p className="fine mt-2">
-          <a className="text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${creator}`} target="_blank" rel="noreferrer">
+          <a className="text-[var(--accent-fg)] hover:underline" href={`${explorer}/address/${creator}`} target="_blank" rel="noreferrer">
             Sepolia address
           </a>
         </p>

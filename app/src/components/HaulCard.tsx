@@ -3,6 +3,7 @@ import { StockLogo } from "./StockLogo";
 import type { HaulView } from "../lib/hauls";
 import type { Backtest } from "../lib/api";
 import { assetColor, feePct, pct, shortAddr, usd } from "../lib/format";
+import { ProfileAvatar } from "./ProfileAvatar";
 
 export function HaulCard({
   haul,
@@ -52,7 +53,7 @@ export function HaulCard({
         <h3 className="display text-[22px] leading-tight">{haul.name}</h3>
         <p className="line-clamp-2 text-sm leading-relaxed text-[var(--muted-foreground)]">{haul.tagline}</p>
         <p className="num truncate text-[13px] text-[var(--muted-foreground)]">
-          {haul.symbols.join(" · ")} <span className="text-[var(--muted-foreground)]/80">· by {shortAddr(haul.creator)}</span>
+          {haul.symbols.join(" · ")} <span className="inline-flex items-center gap-1 text-[var(--muted-foreground)]/80">· by <ProfileAvatar seed={haul.creator.toLowerCase()} name={shortAddr(haul.creator)} size="sm" /> {shortAddr(haul.creator)}</span>
         </p>
       </div>
 

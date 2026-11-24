@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useMemo } from "react";
 import { backtestReturn, feesEarnedUsd, useHauls } from "../lib/useHauls";
 import { compact, pct, shortAddr, usd } from "../lib/format";
+import { ProfileAvatar } from "../components/ProfileAvatar";
 
 type Row = {
   creator: `0x${string}`;
@@ -65,7 +66,8 @@ export function Creators() {
               <tr key={r.creator} className="border-b border-[var(--border)] last:border-0">
                 <td className="num px-4 py-3 text-[var(--muted-foreground)]">{i + 1}</td>
                 <td className="px-4 py-3">
-                  <Link className="font-medium text-[var(--accent-fg)] hover:underline" to={`/creators/${r.creator}`}>
+                  <Link className="inline-flex items-center gap-2 font-medium text-[var(--accent-fg)] hover:underline" to={`/creators/${r.creator}`}>
+                    <ProfileAvatar seed={r.creator.toLowerCase()} name={shortAddr(r.creator)} size="sm" />
                     {shortAddr(r.creator)}
                   </Link>
                 </td>

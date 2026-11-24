@@ -8,18 +8,20 @@ import { ConnectButton } from "../components/ConnectButton";
 import { FaucetButton } from "../components/FaucetButton";
 import { HeldHaulCard } from "../components/HeldHaulCard";
 import { TokenLogo } from "../components/StockLogo";
-import { FACTORY_ADDRESS, MOCK_LIST, USDC_DECIMALS, USDC_SEPOLIA, mockOf } from "../contracts";
+import { MOCK_LIST, USDC_DECIMALS, mockOf } from "../contracts";
+import { useAddresses } from "../lib/net";
 import { fetchStocks } from "../lib/api";
 import { usd } from "../lib/format";
 import { computeWeights, priceMap } from "../lib/hauls";
 
 export function Portfolio() {
+  const { factory, usdc } = useAddresses();
   const { address } = useAccount();
   const [tab, setTab] = useState<"hauls" | "tokens">("hauls");
   const stocks = useQuery({ queryKey: ["stocks"], queryFn: fetchStocks, staleTime: 60_000 });
   const px = useMemo(() => priceMap(stocks.data), [stocks.data]);
 
-  const list = useReadContract({ address: FACTORY_ADDRESS, abi: haulFactoryAbi, functionName: "hauls" });
+  const list = useReadContract({ address: factory, abi: haulFactoryAbi, functionName: "hauls" });
   const hauls = (list.data as `0x${string}`[] | undefined) ?? [];
   const haulReads = useReadContracts({
     contracts: address
@@ -48,7 +50,7 @@ export function Portfolio() {
               }) as const,
           ),
           {
-            address: USDC_SEPOLIA,
+            address: usdc,
             abi: mockStockAbi,
             functionName: "balanceOf",
             args: [address],
@@ -100,8 +102,8 @@ export function Portfolio() {
       const balance = (knownReads.data?.[MOCK_LIST.length]?.result as bigint) ?? 0n;
       const qty = Number(formatUnits(balance, USDC_DECIMALS));
       return {
-        key: USDC_SEPOLIA,
-        address: USDC_SEPOLIA,
+        key: usdc,
+        address: usdc,
         symbol: "USDC",
         name: "USD Coin",
         balance,

@@ -7,11 +7,11 @@ export type MintApproval = {
   signature: `0x${string}`;
 };
 
-export async function requestMintApproval(buyer: `0x${string}`, haul: `0x${string}`): Promise<MintApproval> {
+export async function requestMintApproval(buyer: `0x${string}`, haul: `0x${string}`, chainId = 84532): Promise<MintApproval> {
   const r = await fetch("/api/approval", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ buyer, haul, declaration: true }),
+    body: JSON.stringify({ buyer, haul, chainId, declaration: true }),
   });
   const body = (await r.json().catch(() => ({}))) as { error?: string; deadline?: string; signature?: string; buyer?: string; haul?: string };
   if (r.status === 403) throw new Error(body.error || REGION_UNAVAILABLE);

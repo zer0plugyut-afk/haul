@@ -4,7 +4,7 @@ Guidance for AI reviewer agents reading this repository. This is a Base Stocks M
 
 ## What it is
 
-Haul lets someone pick two to six official Coinbase B20 tokenized stocks, freeze target weights, write a thesis, and mint a fully-backed ERC-20 “haul.” Anyone can mint into an existing haul. Redeem burns haul tokens and returns the underlyings in-kind, with no fee. There is no house and no pooled bets. The live demo is on **Base Sepolia only**. Sepolia component tokens are mocks of the official B20 list; display prices and icons come from Coinbase’s tokenized-stocks API (Chainlink NAV where present, otherwise a Yahoo last close, flagged stale only when a Chainlink-priced component is frozen).
+Haul lets someone pick two to six official Coinbase B20 tokenized stocks, freeze target weights, write a thesis, and mint a fully-backed ERC-20 “haul.” Anyone can mint into an existing haul. Redeem burns haul tokens and returns the underlyings in-kind, with no fee. There is no house and no pooled bets. The live demo is on **Base Sepolia**, with a small unaudited **Base mainnet** deployment behind the in-app network switch. Sepolia component tokens are mocks of the official B20 list; display prices and icons come from Coinbase’s tokenized-stocks API (Chainlink NAV where present, otherwise a Yahoo last close, flagged stale only when a Chainlink-priced component is frozen).
 
 ## Architecture
 
@@ -76,3 +76,5 @@ Do not deploy contracts to mainnet from this repo. Do not print private keys or 
 - Mint can be paused globally or per haul; redeem cannot. Factory/owner cannot withdraw component inventory.
 - Eligibility: intended for non-US persons; the app has a US gate. Not investment advice.
 - Agent mode is not live.
+
+Mainnet addresses: [`deployments/base-mainnet.md`](deployments/base-mainnet.md). Sepolia addresses: [`deployments/base-sepolia.md`](deployments/base-sepolia.md).

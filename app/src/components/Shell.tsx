@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { ConnectButton } from "./ConnectButton";
-import { MainnetComingSoon, NetworkSwitch, useHaulNetwork } from "./NetworkSwitch";
+import { NetworkSwitch } from "./NetworkSwitch";
 import { Logo } from "./Logo";
 import { HeaderNav, MobileTabs, SideNav } from "./NavLinks";
 import { Gate } from "./Gate";
@@ -8,7 +8,6 @@ import { Gate } from "./Gate";
 export function Shell() {
   const path = useLocation().pathname;
   const showBack = path.startsWith("/h/");
-  const [net] = useHaulNetwork();
   return (
     <div className="app-shell">
       <SideNav />
@@ -31,7 +30,7 @@ export function Shell() {
           </div>
         </header>
         <main className="app-main mx-auto w-full max-w-6xl">
-          {net === "mainnet" ? <MainnetComingSoon /> : <Outlet />}
+          <Outlet />
         </main>
       </div>
       <MobileTabs />

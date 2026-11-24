@@ -20,16 +20,14 @@ import { Pour } from "../components/Pour";
 import { HeroChart } from "../components/HeroChart";
 import { PriceTape } from "../components/PriceTape";
 import { ConnectButton } from "../components/ConnectButton";
-import { MainnetComingSoon, NetworkSwitch, useHaulNetwork } from "../components/NetworkSwitch";
+import { NetworkSwitch } from "../components/NetworkSwitch";
+import { useAddresses } from "../lib/net";
 import { HaulCard } from "../components/HaulCard";
 import { HaulFlow } from "../components/HaulFlow";
 import {
   DISCLAIMER,
-  EXPLORER,
-  FACTORY_ADDRESS,
   MOCK_LIST,
   X_URL,
-  ZAPPER_ADDRESS,
 } from "../contracts";
 import { compact } from "../lib/format";
 import { useHauls } from "../lib/useHauls";
@@ -122,6 +120,7 @@ function Strip() {
 }
 
 export function Landing() {
+  const { factory, zapper, explorer } = useAddresses();
   const [net] = useHaulNetwork();
   const { views, bts } = useHauls();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -133,20 +132,6 @@ export function Landing() {
   const heroCard = featured[0];
   const row = featured.slice(0, 3);
 
-  if (net === "mainnet") {
-    return (
-      <div className="min-h-dvh bg-white text-[var(--foreground)]">
-        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center gap-4 px-5 py-4 sm:px-8">
-          <Logo href="/" />
-          <div className="ml-auto flex items-center gap-2">
-            <NetworkSwitch />
-            <ConnectButton />
-          </div>
-        </header>
-        <MainnetComingSoon />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-dvh bg-white text-[var(--foreground)]">
@@ -490,12 +475,12 @@ export function Landing() {
           </div>
           <p className="fine px-5 pt-6 sm:px-8">
             Factory{" "}
-            <a className="num text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${FACTORY_ADDRESS}`} target="_blank" rel="noreferrer">
-              {FACTORY_ADDRESS.slice(0, 6)}…{FACTORY_ADDRESS.slice(-4)}
+            <a className="num text-[var(--accent-fg)] hover:underline" href={`${explorer}/address/${factory}`} target="_blank" rel="noreferrer">
+              {factory.slice(0, 6)}…{factory.slice(-4)}
             </a>{" "}
             · Zapper{" "}
-            <a className="num text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${ZAPPER_ADDRESS}`} target="_blank" rel="noreferrer">
-              {ZAPPER_ADDRESS.slice(0, 6)}…{ZAPPER_ADDRESS.slice(-4)}
+            <a className="num text-[var(--accent-fg)] hover:underline" href={`${explorer}/address/${zapper}`} target="_blank" rel="noreferrer">
+              {zapper.slice(0, 6)}…{zapper.slice(-4)}
             </a>{" "}
             · Sourcify exact match · Base Sepolia
           </p>

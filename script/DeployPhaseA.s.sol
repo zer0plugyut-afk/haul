@@ -63,7 +63,6 @@ contract DeployPhaseA is Script {
 
         _seed(factory);
         address even = _seedEven(factory);
-        _proveRebalance(dex, even);
 
         vm.stopBroadcast();
 

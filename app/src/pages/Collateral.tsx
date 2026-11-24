@@ -7,6 +7,7 @@ import { mockStockAbi } from "../abi";
 import { ConnectButton } from "../components/ConnectButton";
 import { TxAlert } from "../components/TxAlert";
 import { EXPLORER, EVEN_ADDRESS, MORPHO_ADDRESS, MORPHO_IRM, MORPHO_LLTV, MORPHO_MARKET_ID, MORPHO_ORACLE, USDC_SEPOLIA } from "../contracts";
+import { useHaulNetwork } from "../components/NetworkSwitch";
 import { friendlyError } from "../lib/errors";
 import { usd } from "../lib/format";
 import { accrueBorrowAssets, haulOracleAbi, irmAbi, MARKET_PARAMS, maxBorrowAssets, morphoAbi, toAssetsUp } from "../morpho";
@@ -19,6 +20,16 @@ const STEPS = [
 ];
 
 export function Collateral() {
+  const [net] = useHaulNetwork();
+  if (net === "mainnet") {
+    return (
+      <div className="px-6 py-16 text-center">
+        <p className="label">Morpho collateral</p>
+        <h1 className="display mt-2 text-[clamp(32px,6vw,48px)]">On testnet</h1>
+        <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-[var(--muted-foreground)]">The EVEN/USDC Morpho market is the Base Sepolia demo. Switch to Testnet to deposit EVEN and borrow USDC.</p>
+      </div>
+    );
+  }
   const { address } = useAccount();
   const market = useReadContract({
     address: MORPHO_ADDRESS,

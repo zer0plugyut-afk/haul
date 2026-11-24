@@ -4,16 +4,14 @@ import { useAccount, useReadContract, useWriteContract, useWaitForTransactionRec
 import { haulAbi, haulZapperAbi, mockStockAbi } from "../abi";
 import {
   DEFAULT_MIN_BUY_USD,
-  EXPLORER,
   PLATFORM_FEE_BPS,
   USDC_DECIMALS,
   USDC_MAINNET,
-  USDC_SEPOLIA,
-  ZAPPER_ADDRESS,
   zapDeadline,
 } from "../contracts";
 import { isEligible } from "../lib/eligibility";
 import { requestMintApproval } from "../lib/approval";
+import { useAddresses } from "../lib/net";
 import { friendlyError } from "../lib/errors";
 import { feePct, usd } from "../lib/format";
 import { ConnectButton } from "./ConnectButton";
@@ -38,6 +36,7 @@ export function BuyPanel({
   symbols: string[];
   paused: boolean;
 }) {
+  const { zapper, usdc, explorer, chainId } = useAddresses();
   const { address } = useAccount();
   const [usdIn, setUsdIn] = useState(String(DEFAULT_MIN_BUY_USD));
   const [mode, setMode] = useState<"buy" | "sell">("buy");
@@ -61,14 +60,14 @@ export function BuyPanel({
     args: [gross || 1n],
   });
   const quoteQ = useReadContract({
-    address: ZAPPER_ADDRESS,
+    address: zapper,
     abi: haulZapperAbi,
     functionName: "quoteMint",
     args: [haul, gross || 1n],
     query: { enabled: pay === "usdc" && gross > 0n },
   });
   const usdcBalQ = useReadContract({
-    address: USDC_SEPOLIA,
+    address: usdc,
     abi: mockStockAbi,
     functionName: "balanceOf",
     args: address ? [address] : undefined,
@@ -104,18 +103,18 @@ export function BuyPanel({
       if (pay === "usdc") {
         const max = usdcNeeded + usdcNeeded / 50n; // 2% headroom
         setStep("Checking region");
-        const approval = await requestMintApproval(address, haul);
+        const approval = await requestMintApproval(address, haul, chainId);
         setStep("Approve USDC");
-        await writeContractAsync({ address: USDC_SEPOLIA, abi: mockStockAbi, functionName: "approve", args: [ZAPPER_ADDRESS, max] });
+        await writeContractAsync({ address: usdc, abi: mockStockAbi, functionName: "approve", args: [zapper, max] });
         setStep("Buying with USDC");
         await writeContractAsync({
-          address: ZAPPER_ADDRESS,
+          address: zapper,
           abi: haulZapperAbi,
           functionName: "mintWithUsdc",
           args: [haul, gross, max, approval.deadline, approval.signature],
         });
       } else {
-        await requestMintApproval(address, haul);
+        await requestMintApproval(address, haul, chainId);
 
         for (let i = 0; i < tokens.length; i++) {
           const token = tokens[i]!;
@@ -173,8 +172,8 @@ export function BuyPanel({
               <UsdcLogo size={20} className="mt-0.5" />
               <div className="min-w-0 text-xs leading-relaxed">
                 <div className="font-semibold text-[var(--foreground)]">Circle USDC on Base Sepolia</div>
-                <a className="num break-all text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/token/${USDC_SEPOLIA}`} target="_blank" rel="noreferrer">
-                  {USDC_SEPOLIA}
+                <a className="num break-all text-[var(--accent-fg)] hover:underline" href={`${explorer}/token/${usdc}`} target="_blank" rel="noreferrer">
+                  {usdc}
                 </a>
                 <p className="mt-1 text-[var(--muted-foreground)]">
                   Testnet only: a MockDex sells the mock stocks at the last Coinbase / Chainlink (or Yahoo) price. On mainnet this
@@ -267,7 +266,7 @@ export function BuyPanel({
         </>
       )}
       {hash && (
-        <a className="fine mt-3 inline-flex items-center text-[var(--accent-fg)] underline" href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
+        <a className="fine mt-3 inline-flex items-center text-[var(--accent-fg)] underline" href={`${explorer}/tx/${hash}`} target="_blank" rel="noreferrer">
           View transaction
         </a>
       )}

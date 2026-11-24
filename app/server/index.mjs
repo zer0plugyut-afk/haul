@@ -543,8 +543,9 @@ app.post("/api/approval", async (req, res) => {
     }
     if (!placeAllowed(country, region)) return res.status(403).json({ error: REGION_MSG });
     const account = approverAccount();
-    const zapper = process.env.ZAPPER_ADDRESS;
-    const chainId = Number(process.env.CHAIN_ID || 84532);
+    const requested = Number(req.body?.chainId || process.env.CHAIN_ID || 84532);
+    const chainId = requested === 8453 ? 8453 : Number(process.env.CHAIN_ID || 84532);
+    const zapper = chainId === 8453 ? process.env.MAINNET_ZAPPER_ADDRESS : process.env.ZAPPER_ADDRESS;
     if (!account || !zapper || !isAddress(zapper)) return res.status(503).json({ error: "Approvals are not configured." });
     const deadline = BigInt(Math.floor(Date.now() / 1000) + APPROVAL_TTL);
     const signature = await account.signTypedData({

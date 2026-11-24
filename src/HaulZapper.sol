@@ -127,6 +127,12 @@ contract HaulZapper is ReentrancyGuard {
         (paid,) = quoteMint(haul, gross);
         if (paid > maxUsdc) revert Slippage();
         _pullAndBuy(haul, gross, paid);
+        uint256 leftover = usdc.balanceOf(address(this));
+        if (leftover > 0) {
+            if (leftover > paid) leftover = paid;
+            usdc.safeTransfer(msg.sender, leftover);
+            paid -= leftover;
+        }
         toUser = Haul(haul).mint(gross);
         _payUser(haul, toUser);
         usdc.forceApprove(address(dex), 0);

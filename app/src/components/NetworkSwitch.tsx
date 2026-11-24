@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useSwitchChain } from "wagmi";
+import { base, baseSepolia } from "wagmi/chains";
 
 const KEY = "haul-network";
 export type HaulNetwork = "testnet" | "mainnet";
@@ -38,13 +40,22 @@ export function useHaulNetwork(): [HaulNetwork, (n: HaulNetwork) => void] {
 
 export function NetworkSwitch() {
   const [net, setNet] = useHaulNetwork();
+  const { switchChain } = useSwitchChain();
+  const choose = (n: HaulNetwork) => {
+    setNet(n);
+    try {
+      switchChain({ chainId: n === "mainnet" ? base.id : baseSepolia.id });
+    } catch {
+      /* wallet may be disconnected */
+    }
+  };
   return (
     <div className="inline-flex rounded-full border border-[var(--line)] p-0.5 text-xs font-medium" role="group" aria-label="Network">
       <button
         type="button"
         className={`rounded-full px-2.5 py-1 ${net === "testnet" ? "bg-[var(--foreground)] text-[var(--background)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`}
         aria-pressed={net === "testnet"}
-        onClick={() => setNet("testnet")}
+        onClick={() => choose("testnet")}
       >
         Testnet
       </button>
@@ -52,7 +63,7 @@ export function NetworkSwitch() {
         type="button"
         className={`rounded-full px-2.5 py-1 ${net === "mainnet" ? "bg-[var(--foreground)] text-[var(--background)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`}
         aria-pressed={net === "mainnet"}
-        onClick={() => setNet("mainnet")}
+        onClick={() => choose("mainnet")}
       >
         Mainnet
       </button>
@@ -69,7 +80,7 @@ export function MainnetComingSoon() {
       <p className="mt-4 text-[15px] leading-relaxed text-[var(--muted-foreground)]">
         Haul is not deployed on Base mainnet yet. The live demo runs on Base Sepolia. Switch back to testnet to create, buy, and redeem.
       </p>
-      <button type="button" className="btn btn-primary mt-8" onClick={() => setNet("testnet")}>
+      <button type="button" className="btn btn-primary mt-8" onClick={() => choose("testnet")}>
         Back to testnet
       </button>
     </div>

@@ -6,7 +6,8 @@ import { CirclePlus } from "kubai-icons-react";
 import { haulAbi, haulFactoryAbi } from "../abi";
 import { HaulCard } from "../components/HaulCard";
 import { fetchStocks, type Backtest, type Stock } from "../lib/api";
-import { FACTORY_ADDRESS, MOCK_BY_SEPOLIA } from "../contracts";
+import { mockOf } from "../contracts";
+import { useAddresses } from "../lib/net";
 import { feePct } from "../lib/format";
 import { computeWeights, haulTypes, loadBacktest, priceMap, type HaulView } from "../lib/hauls";
 
@@ -28,6 +29,7 @@ const KINDS = [
 const FEES = [null, 0, 25, 50] as const;
 
 export function Explore() {
+  const { factory } = useAddresses();
   const [sp, setSp] = useSearchParams();
   const tab = (TABS.find((t) => t.id === sp.get("tab"))?.id ?? "trending") as Tab;
   const kind = KINDS.find((k) => k.id === sp.get("kind"))?.id ?? "all";
@@ -45,8 +47,8 @@ export function Explore() {
     setSp(next, { replace: true });
   };
 
-  const count = useReadContract({ address: FACTORY_ADDRESS, abi: haulFactoryAbi, functionName: "haulCount" });
-  const list = useReadContract({ address: FACTORY_ADDRESS, abi: haulFactoryAbi, functionName: "hauls" });
+  const count = useReadContract({ address: factory, abi: haulFactoryAbi, functionName: "haulCount" });
+  const list = useReadContract({ address: factory, abi: haulFactoryAbi, functionName: "hauls" });
   const hauls = (list.data as `0x${string}`[] | undefined) ?? [];
   const meta = useReadContracts({
     contracts: hauls.flatMap((h) => [
@@ -76,7 +78,7 @@ export function Explore() {
       const b = i * 14;
       const tokens = (r?.[b + 8]?.result as `0x${string}`[] | undefined) ?? [];
       const units = (r?.[b + 9]?.result as bigint[] | undefined) ?? [];
-      const symbols = tokens.map((t) => MOCK_BY_SEPOLIA[t.toLowerCase()]?.symbol ?? t);
+      const symbols = tokens.map((t) => mockOf(t)?.symbol ?? t);
       const { weights, nav } = computeWeights(tokens, units, px);
       const supply = (r?.[b + 11]?.result as bigint) ?? 0n;
       const tvl = (Number(supply) / 1e18) * nav;
@@ -96,7 +98,7 @@ export function Explore() {
         supply,
         createdAt: Number(r?.[b + 12]?.result ?? 0),
         paused: Boolean(r?.[b + 13]?.result),
-        mocks: tokens.map((t) => MOCK_BY_SEPOLIA[t.toLowerCase()]),
+        mocks: tokens.map((t) => mockOf(t)),
         symbols,
         weights,
         nav,

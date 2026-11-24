@@ -1,16 +1,14 @@
 import {
   DEX_ADDRESS,
-  FACTORY_ADDRESS,
-  FAUCET_ADDRESS,
   MOCK_LIST,
   PLATFORM_FEE_BPS,
   USDC_MAINNET,
-  USDC_SEPOLIA,
-  ZAPPER_ADDRESS,
 } from "../contracts";
+import { useAddresses } from "../lib/net";
 import { feePct } from "../lib/format";
 
 export function Docs() {
+  const pack = useAddresses();
   return (
     <article className="mx-auto max-w-2xl space-y-6">
       <p className="label">Docs</p>
@@ -49,11 +47,11 @@ export function Docs() {
           <code className="num text-sm">{USDC_MAINNET}</code>.
         </p>
         <dl className="fine grid gap-1">
-          <div>Factory <code className="num">{FACTORY_ADDRESS}</code></div>
-          <div>Faucet <code className="num">{FAUCET_ADDRESS}</code></div>
+          <div>Factory <code className="num">{pack.factory}</code></div>
+          <div>Faucet <code className="num">{pack.faucet ?? "—"}</code></div>
           <div>MockDex <code className="num">{DEX_ADDRESS}</code></div>
-          <div>HaulZapper <code className="num">{ZAPPER_ADDRESS}</code></div>
-          <div>Circle USDC <code className="num">{USDC_SEPOLIA}</code></div>
+          <div>HaulZapper <code className="num">{pack.zapper}</code></div>
+          <div>Circle USDC <code className="num">{pack.usdc}</code></div>
         </dl>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

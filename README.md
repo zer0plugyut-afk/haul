@@ -6,7 +6,7 @@ Creator-made indexes of Coinbase tokenized stocks on Base. Pick two to six offic
 
 Built for Base’s [Stocks Maxxing](https://www.base.org/stocksmaxxing) contest (Track 3: Programmable Stock Markets).
 
-> Historical numbers are not forecasts. Tokenized stocks give price exposure only. The product is not available to US persons or restricted regions. These contracts are a testnet demo, not an audit, and they are not deployed on mainnet.
+> Historical numbers are not forecasts. Tokenized stocks give price exposure only. The product is not available to US persons or restricted regions. These contracts are unaudited. A small Base mainnet deployment exists alongside the Base Sepolia demo.
 
 ## Screenshots
 
@@ -58,7 +58,7 @@ Sign-in — Continue with Base is mainnet-only on this Sepolia demo; Other walle
 
 ![Sign-in](docs/shots/sign-in.png)
 
-Network switch — Testnet is the live demo. Mainnet shows Coming online until a mainnet deployment is live.
+Network switch — Testnet is the Sepolia demo (mocks + faucet + Morpho). Mainnet points at the small live deployment (official B20s, native USDC, Aerodrome routing, 0.5 minimum buy).
 
 ![Network switch](docs/shots/network-switch.png)
 
@@ -118,13 +118,21 @@ flowchart LR
   Haul -->|pro-rata stocks| User
 ```
 
+## Policy enforcement
+
+Minting through the zapper requires a short-lived EIP-712 approval signed by the app after a region check. Vault mint and redeem, and zapper buys, also check each component's B20 transfer policies (sender, receiver, and executor) against Base's Policy Registry precompile and fail closed when the registry is present.
+
+## Addresses
+
+Sepolia factory, zapper, faucet, mocks, EVEN, and the Morpho market are listed in [`deployments/base-sepolia.md`](deployments/base-sepolia.md). Mainnet factory, zapper, Aerodrome adapter, and the six seeded hauls are listed in [`deployments/base-mainnet.md`](deployments/base-mainnet.md). The in-app network switch selects which set to use.
+
 ## How it works on mainnet
 
-This repository’s live deployment is **Base Sepolia only**. We are not deploying Haul to Base mainnet from this repo until the Aerodrome adapter below is implemented and reviewed. The section exists so a judge can see exactly what changes, and what does not.
+The same vault, fees, and in-kind redeem run on both networks. Testnet buys use MockDex. Mainnet buys use the Aerodrome Slipstream adapter. A small mainnet deployment is live; it is unaudited.
 
 **Testnet (what is live now).** Buy-with-USDC goes through `HaulZapper` and a `MockDex`. The buyer approves official Circle USDC on Base Sepolia (`0x036CbD53842c5426634e7929541eC2318f3dCF7e`) to the zapper. `mintWithUsdc(haul, amount, maxUsdc, deadline, approval)` pulls USDC, buys each mock B20 from the MockDex at the last official reference price, mints the haul, and sends the tokens on (fees in haul tokens on mint). Redeem is in-kind.
 
-**Mainnet (what we will plug in).** The vault, mint, fees, and redeem stay the same. The only swap leg that changes is “USDC → each component stock token.” On Base mainnet those components are official Coinbase B20s, and USDC is native USDC `0x833589fCD6eDb6E08f4c7C32D2913A12F3EF7c97`. There is no MockDex. In its place, the zapper (or a thin router adapter it calls) swaps USDC into each component through **Aerodrome** — its router contract and/or its routing API — with explicit slippage limits.
+**Mainnet (what is live).** Official Coinbase B20s and native USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. The zapper buys each component through an Aerodrome Slipstream adapter with a slippage cap. Mint still requires a short-lived EIP-712 approval, and transfers still check B20 sender/receiver/executor policies. Minimum buy on the seeded hauls is 0.5 haul tokens (~0.5 USDC).
 
 ### Step-by-step mainnet flow
 
@@ -165,7 +173,7 @@ This repository’s live deployment is **Base Sepolia only**. We are not deployi
 
 Coinbase tokenized stocks (B20s) are the official, onchain form of these names on Base. Icons, names, and NAVs in the app come from Coinbase’s tokenized-stocks API, and each Sepolia mock is mapped to its real Base mainnet B20 address so the UI always shows the official metadata. Haul is a programmable wrapper around that list: you compose a basket, the vault holds the tokens, and you keep the keys.
 
-This deployment stays on **Base Sepolia**. Mocks stand in for the twenty liquid B20s used in the demo. They are not issuer-backed securities. A mainnet zap would replace the MockDex with Aerodrome (router contract or API) and native USDC; the vault, fees, and in-kind redeem stay the same. See [How it works on mainnet](#how-it-works-on-mainnet). We are not deploying to mainnet from this repository until that adapter is implemented and reviewed.
+The Sepolia demo uses mock B20s (not issuer-backed securities) and MockDex. The small mainnet deployment uses official B20s, native USDC, and Aerodrome. Vault, fees, and in-kind redeem stay the same. See [How it works on mainnet](#how-it-works-on-mainnet) and [`deployments/base-mainnet.md`](deployments/base-mainnet.md).
 
 ## Contracts (Base Sepolia)
 
@@ -217,7 +225,7 @@ HaulFactory and HaulZapper are verified on Sourcify (exact match) for Base Sepol
 cd app && npm install && npm run dev
 ```
 
-The UI talks to the already-deployed Base Sepolia contracts. You need a Base Sepolia wallet; use the in-app faucet for mock stocks. Do not point this repo at mainnet.
+The UI talks to the deployed Sepolia and mainnet contracts via the network switch. On testnet you need a Base Sepolia wallet and can use the in-app faucet for mock stocks.
 
 Contracts:
 
@@ -244,7 +252,7 @@ Full notes are in [`SECURITY.md`](SECURITY.md). Short version:
 - Zapper buys require a known haul, a fresh deadline, and `paid <= maxUsdc`. The zapper owner cannot rescue USDC.
 - Tests: 24 Foundry tests passed, 0 failed (23 unit/fuzz + the invariant suite). The three invariants held across 256 runs and 128,000 calls with 0 reverts — backing covers supply, holder balances sum to `totalSupply`, and the vault stays solvent while minting is globally paused.
 - Slither 0.11.3: 13 findings, **none High** (2 Medium, 8 Low, 2 Optimization, 1 Informational). The Mediums are an uninitialized-local false positive on a fully assigned `Haul.Init`, and an unused `MockDex.buy` return already bounded by the quote and `maxUsdc`. Accepted for this testnet demo. Raw report: [`docs/slither-report.txt`](docs/slither-report.txt).
-- These contracts are **not audited**. No bug bounty, no mainnet deploy from this repository.
+- These contracts are **not audited**. A small mainnet deployment exists; there is no bug bounty.
 
 If you find a vulnerability, contact the maintainer via [X @hack_sometimes](https://x.com/hack_sometimes) rather than opening a public issue.
 

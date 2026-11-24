@@ -9,12 +9,14 @@ import { RebalanceCard } from "../components/RebalanceCard";
 import { ShareButton } from "../components/ShareCard";
 import { StockLogo } from "../components/StockLogo";
 import { haulAbi, haulZapperAbi } from "../abi";
-import { EXPLORER, MAINNET_EXPLORER, ZAPPER_ADDRESS, mockOf } from "../contracts";
+import { MAINNET_EXPLORER, mockOf } from "../contracts";
+import { useAddresses } from "../lib/net";
 import { fetchBacktest, fetchStocks, isNavStale, underlyingTicker, type Stock } from "../lib/api";
 import { assetColor, compact, feePct, horizonLabel, shortAddr, usd } from "../lib/format";
 import { fetchMeta } from "../lib/meta";
 
 export function HaulPage() {
+  const { zapper, explorer } = useAddresses();
   const { address } = useParams();
   const haul = address && isAddress(address) ? (address as `0x${string}`) : undefined;
   const reads = useReadContracts({
@@ -69,7 +71,7 @@ export function HaulPage() {
     query: { enabled: !!haul },
   });
   const mintQuote = useReadContract({
-    address: ZAPPER_ADDRESS,
+    address: zapper,
     abi: haulZapperAbi,
     functionName: "quoteMint",
     args: haul ? [haul, 10n ** 18n] : undefined,
@@ -162,7 +164,7 @@ export function HaulPage() {
             <p className="fine">
               Created {createdLabel} UTC · creator {shortAddr(creator)} holds {supply === 0n ? "—" : `${creatorHoldPct.toFixed(1)}%`} · supply{" "}
               <span className="num">{Number(formatUnits(supply, 18)).toFixed(2)}</span> ·{" "}
-              <a className="text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${haul}`} target="_blank" rel="noreferrer">
+              <a className="text-[var(--accent-fg)] hover:underline" href={`${explorer}/address/${haul}`} target="_blank" rel="noreferrer">
                 Sepolia contract
               </a>
             </p>

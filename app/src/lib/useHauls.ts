@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useReadContract, useReadContracts } from "wagmi";
 import { haulAbi, haulFactoryAbi } from "../abi";
-import { FACTORY_ADDRESS, MOCK_BY_SEPOLIA } from "../contracts";
+import { mockOf } from "../contracts";
+import { useAddresses } from "./net";
 import { fetchStocks, type Backtest, type Stock } from "./api";
 import { computeWeights, loadBacktest, priceMap, type HaulView } from "./hauls";
 
 export function useHauls() {
-  const list = useReadContract({ address: FACTORY_ADDRESS, abi: haulFactoryAbi, functionName: "hauls" });
+  const { factory } = useAddresses();
+  const list = useReadContract({ address: factory, abi: haulFactoryAbi, functionName: "hauls" });
   const hauls = (list.data as `0x${string}`[] | undefined) ?? [];
   const meta = useReadContracts({
     contracts: hauls.flatMap((h) => [
@@ -37,7 +39,7 @@ export function useHauls() {
       const b = i * 14;
       const tokens = (r?.[b + 8]?.result as `0x${string}`[] | undefined) ?? [];
       const units = (r?.[b + 9]?.result as bigint[] | undefined) ?? [];
-      const symbols = tokens.map((t) => MOCK_BY_SEPOLIA[t.toLowerCase()]?.symbol ?? t);
+      const symbols = tokens.map((t) => mockOf(t)?.symbol ?? t);
       const { weights, nav } = computeWeights(tokens, units, px);
       const supply = (r?.[b + 11]?.result as bigint) ?? 0n;
       const tvl = (Number(supply) / 1e18) * nav;
