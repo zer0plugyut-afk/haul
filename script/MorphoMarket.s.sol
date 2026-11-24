@@ -30,8 +30,8 @@ contract MorphoMarket is Script {
     address constant MORPHO = 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb;
     address constant IRM = 0x46415998764C29aB2a25CbeA6254146D50D22687;
     address constant USDC = 0x036CbD53842c5426634e7929541eC2318f3dCF7e;
-    address constant DEX = 0xEF22aeA1897b58e64f7d7a198b160ABdEaa7654D;
-    address constant EVEN = 0x36392Ec3Eb0C189a02AAD540363b587e96575fDA;
+    address constant DEX = 0x2F462B084875DEeeF5dbBc5c034008A653FC5896;
+    address constant EVEN = 0xCfB28A038F00CC525Dacb58a37B195199A4ae64e;
     uint256 constant LLTV = 0.77e18;
 
     function run() external {
@@ -43,12 +43,12 @@ contract MorphoMarket is Script {
         MarketParams memory p = MarketParams(USDC, EVEN, address(oracle), IRM, LLTV);
         IMorpho(MORPHO).createMarket(p);
 
-        IERC20(USDC).approve(MORPHO, 15e6);
-        IMorpho(MORPHO).supply(p, 15e6, 0, me, "");
+        IERC20(USDC).approve(MORPHO, 5e6);
+        IMorpho(MORPHO).supply(p, 5e6, 0, me, "");
 
         IERC20(EVEN).approve(MORPHO, 40e18);
         IMorpho(MORPHO).supplyCollateral(p, 40e18, me, "");
-        IMorpho(MORPHO).borrow(p, 2e6, 0, me, me);
+        IMorpho(MORPHO).borrow(p, 1e6, 0, me, me);
 
         vm.stopBroadcast();
 

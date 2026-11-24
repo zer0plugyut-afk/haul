@@ -1,0 +1,17 @@
+{
+  "address": "0xae5f9dd40c4dc5fc46c41f14ea701cb7f9f7d565",
+  "name": "Semis",
+  "symbol": "SEMIS",
+  "tagline": "A concentrated semiconductor haul, from design to the edge.",
+  "thesis": "A straight semiconductor haul: NVIDIA and AMD at the high end, Broadcom in custom silicon and networking, Intel as the foundry-and-PC option, Oracle as the cloud buyer sitting next to the metal. No software dilution, no mega-cap ballast. Zero creator fee \u2014 this is meant to be held, not farmed.",
+  "risks": "Semiconductors are brutally cyclical. Export controls, foundry delays and a capex pause can cut the whole book. Intel is a turnaround, not a completed story. Oracle's cloud growth is a different, more concentrated bet than a pure chip name.",
+  "why": {
+    "NVDAc": "The training and inference standard, and the largest weight.",
+    "AMDc": "The credible second source for GPUs and CPUs.",
+    "AVGOc": "Custom ASICs and the networking fabric around the cluster.",
+    "INTCc": "A cheap, high-beta option on foundry and PC recovery.",
+    "ORCLc": "A cloud buyer whose growth is tied to the same buildout."
+  },
+  "horizon": "3y+",
+  "updatedAt": "2026-11-21T19:00:00Z"
+}

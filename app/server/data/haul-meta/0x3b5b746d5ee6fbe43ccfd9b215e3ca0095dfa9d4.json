@@ -1,0 +1,18 @@
+{
+  "address": "0x3b5b746d5ee6fbe43ccfd9b215e3ca0095dfa9d4",
+  "name": "Big Tech",
+  "symbol": "BIGTECH",
+  "tagline": "The platforms that already own distribution.",
+  "thesis": "Apple, Microsoft, Alphabet, Amazon, Meta and Netflix already sit between users and almost every digital dollar. This haul is a bet that distribution, not a new app, keeps compounding for years. Equal-ish weights across the six platforms, frozen at mint, no rebalancing theatre.",
+  "risks": "Antitrust, app-store rules and ad-cycle recessions tend to hit these names as a group. Netflix is the most concentrated content risk. A higher-rate regime compresses all of their multiples at once.",
+  "why": {
+    "AAPLc": "Hardware plus services, the widest consumer funnel.",
+    "MSFTc": "Enterprise distribution through Office, Azure and GitHub.",
+    "GOOGLc": "Search advertising and the YouTube attention moat.",
+    "AMZNc": "Retail plus AWS \u2014 two ways to collect the same customer.",
+    "METAc": "The cheapest large-scale attention network, now spending on AI.",
+    "NFLXc": "The global subscription habit that still sets the streaming bar."
+  },
+  "horizon": "3y+",
+  "updatedAt": "2026-11-21T19:00:00Z"
+}

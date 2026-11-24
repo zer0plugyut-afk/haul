@@ -1,0 +1,14 @@
+{
+  "address": "0xcfb28a038f00cc525dacb58a37b195199a4ae64e",
+  "name": "Even Split",
+  "symbol": "EVEN",
+  "tagline": "A two-name haul used to demonstrate public rebalancing.",
+  "thesis": "A simple 50/50 haul of NVIDIA and Apple, used to show how live weights drift and how anyone can call rebalance() once the 5% band is breached.",
+  "risks": "Two-name concentration, testnet mock prices, and rebalance slippage on MockDex. Not a diversified portfolio and not available to US persons.",
+  "why": {
+    "NVDAc": "The growth leg; price shocks here are what usually push the mix off target.",
+    "AAPLc": "The ballast leg; a large, liquid name that rebalancing buys or sells against NVIDIA."
+  },
+  "horizon": "1y",
+  "updatedAt": "2026-11-24T06:03:14Z"
+}

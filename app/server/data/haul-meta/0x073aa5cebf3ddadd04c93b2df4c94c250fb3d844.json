@@ -1,0 +1,17 @@
+{
+  "address": "0x073aa5cebf3ddadd04c93b2df4c94c250fb3d844",
+  "name": "Mag 5",
+  "symbol": "MAG5",
+  "tagline": "The five names that already run the tape, held in one haul.",
+  "thesis": "Apple, Microsoft, Alphabet, NVIDIA and Tesla are the liquid core of US mega-cap growth. Packing them together lets you hold the platform, the cloud, the chip and the EV in a single fully-backed token, with weights that stay frozen after mint. This is a long-horizon, buy-and-hold haul \u2014 not a trade around earnings.",
+  "risks": "A single mega-cap drawdown hits the haul hard. Regulation, China revenue and multiple compression can move these names together. Tesla is the most cyclical sleeve. Tokenized stocks give price exposure only, not shareholder rights.",
+  "why": {
+    "NVDAc": "The compute layer everything else rents.",
+    "AAPLc": "Installed base and services cash that funds the cycle.",
+    "MSFTc": "Cloud and enterprise software with the longest duration cash flows.",
+    "GOOGLc": "Search plus YouTube plus the second cloud.",
+    "TSLAc": "The high-beta sleeve: EVs, energy storage and autonomy optionality."
+  },
+  "horizon": "3y+",
+  "updatedAt": "2026-11-21T19:00:00Z"
+}

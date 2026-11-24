@@ -102,7 +102,7 @@ flowchart LR
 
 This repository’s live deployment is **Base Sepolia only**. We are not deploying Haul to Base mainnet from this repo until the Aerodrome adapter below is implemented and reviewed. The section exists so a judge can see exactly what changes, and what does not.
 
-**Testnet (what is live now).** Buy-with-USDC goes through `HaulZapper` and a `MockDex`. The buyer approves official Circle USDC on Base Sepolia (`0x036CbD53842c5426634e7929541eC2318f3dCF7e`) to the zapper. `mintWithUsdc(haul, amount, maxUsdc, deadline)` pulls USDC, buys each mock B20 from the MockDex at the last official reference price, mints the haul, and sends the tokens on (fees in haul tokens on mint). Redeem is in-kind.
+**Testnet (what is live now).** Buy-with-USDC goes through `HaulZapper` and a `MockDex`. The buyer approves official Circle USDC on Base Sepolia (`0x036CbD53842c5426634e7929541eC2318f3dCF7e`) to the zapper. `mintWithUsdc(haul, amount, maxUsdc, deadline, approval)` pulls USDC, buys each mock B20 from the MockDex at the last official reference price, mints the haul, and sends the tokens on (fees in haul tokens on mint). Redeem is in-kind.
 
 **Mainnet (what we will plug in).** The vault, mint, fees, and redeem stay the same. The only swap leg that changes is “USDC → each component stock token.” On Base mainnet those components are official Coinbase B20s, and USDC is native USDC `0x833589fCD6eDb6E08f4c7C32D2913A12F3EF7c97`. There is no MockDex. In its place, the zapper (or a thin router adapter it calls) swaps USDC into each component through **Aerodrome** — its router contract and/or its routing API — with explicit slippage limits.
 
@@ -117,7 +117,7 @@ This repository’s live deployment is **Base Sepolia only**. We are not deployi
 
 ### How the Aerodrome swap will be implemented
 
-- **Contract / interface.** Keep the zapper’s external API (`quoteMint` / `mintWithUsdc(haul, amount, maxUsdc, deadline)`). Replace the MockDex call site with an `IAerodromeRouter` (or a small adapter) so `HaulFactory` and `Haul` do not change.
+- **Contract / interface.** Keep the zapper’s external API (`quoteMint` / `mintWithUsdc(haul, amount, maxUsdc, deadline, approval)`). Replace the MockDex call site with an `IAerodromeRouter` (or a small adapter) so `HaulFactory` and `Haul` do not change.
 - **Routing.** Use Aerodrome’s official router contract and, if helpful, their routing API to choose hops. Quote on-chain or via the API, then execute the same route in the zap.
 - **Slippage.** `maxUsdc` remains the global cap. Per-leg `amountOutMin` is computed from the quote and a configured slippage bps. Deadline stays a parameter of `mintWithUsdc`.
 - **What changes from the MockDex.** MockDex is a testnet price-oracle shop: one pool, last official NAV, no real AMM. Aerodrome is a live Base AMM: real USDC, real B20 liquidity, real price impact, and router-driven routes. Icons, names, and display NAVs can still come from Coinbase’s tokenized-stocks API; the execution price on mainnet is the Aerodrome fill, not the mock.
@@ -153,17 +153,17 @@ Network: Base Sepolia (chain ID 84532). Programmable factory, MockDex with sell,
 
 | Contract | Address |
 | --- | --- |
-| HaulFactory | [`0x8Fc910d399d53c240307035722416afED2d419CC`](https://sepolia.basescan.org/address/0x8Fc910d399d53c240307035722416afED2d419CC) |
-| HaulDeployer | [`0x5683bCF063A10C310944F1EB99c66D3507e513B7`](https://sepolia.basescan.org/address/0x5683bCF063A10C310944F1EB99c66D3507e513B7) |
-| HaulZapper | [`0x916985d6367C57FA4F9Bf991401739AF8bF20823`](https://sepolia.basescan.org/address/0x916985d6367C57FA4F9Bf991401739AF8bF20823) |
-| MockDex (buy + sell) | [`0xEF22aeA1897b58e64f7d7a198b160ABdEaa7654D`](https://sepolia.basescan.org/address/0xEF22aeA1897b58e64f7d7a198b160ABdEaa7654D) |
-| Faucet | [`0x5838c70C76Aa7b8075C3b81F53881458dF354Fd9`](https://sepolia.basescan.org/address/0x5838c70C76Aa7b8075C3b81F53881458dF354Fd9) |
+| HaulFactory | [`0xB8C7287532848EA0F7B20b27721CcB12239cfe1d`](https://sepolia.basescan.org/address/0xB8C7287532848EA0F7B20b27721CcB12239cfe1d) |
+| HaulDeployer | [`0x489a49ed69e61C1745742d8639327e7bf8f05963`](https://sepolia.basescan.org/address/0x489a49ed69e61C1745742d8639327e7bf8f05963) |
+| HaulZapper | [`0x5c2fE1cC80bfEbf11BC571c18462A781337F1422`](https://sepolia.basescan.org/address/0x5c2fE1cC80bfEbf11BC571c18462A781337F1422) |
+| MockDex (buy + sell) | [`0x2F462B084875DEeeF5dbBc5c034008A653FC5896`](https://sepolia.basescan.org/address/0x2F462B084875DEeeF5dbBc5c034008A653FC5896) |
+| Faucet | [`0xd028e053d6BfC3027ac65DBa4A27a047cE61E7e4`](https://sepolia.basescan.org/address/0xd028e053d6BfC3027ac65DBa4A27a047cE61E7e4) |
 | Circle USDC (official, 6 decimals) | [`0x036CbD53842c5426634e7929541eC2318f3dCF7e`](https://sepolia.basescan.org/token/0x036CbD53842c5426634e7929541eC2318f3dCF7e) |
-| HaulNavOracle (EVEN) | [`0x74aE64020f26659c7dC5D09FC2A6d3e75680b22D`](https://sepolia.basescan.org/address/0x74aE64020f26659c7dC5D09FC2A6d3e75680b22D) |
+| HaulNavOracle (EVEN) | [`0x1dB2e2d23412E9D3608A34D5Fcb28Af3B0cc973c`](https://sepolia.basescan.org/address/0x1dB2e2d23412E9D3608A34D5Fcb28Af3B0cc973c) |
 | Morpho Blue (canonical) | [`0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb`](https://sepolia.basescan.org/address/0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb) |
 | AdaptiveCurve IRM | [`0x46415998764C29aB2a25CbeA6254146D50D22687`](https://sepolia.basescan.org/address/0x46415998764C29aB2a25CbeA6254146D50D22687) |
 
-EVEN/USDC Morpho market id: [`0x1a4ca20df2c1d0d70f16cd073606f582911cbb0b556f142a1f5933ffa31af1cd`](https://sepolia.basescan.org/address/0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb) (77% LLTV).
+EVEN/USDC Morpho market id: [`0xf694004c4bf341cf5eba6fa4b7e78888018ab277da79ee2b2136541b231b4f84`](https://sepolia.basescan.org/address/0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb) (77% LLTV).
 
 Earlier factories (`0x38963E580172ddC7DDb94C8185E7a5E23c32AD11`, `0x28EF9A3C26e3d16B3047b84e9EA7d3a6e83389f5`) and their zappers are superseded. The app points at the deployments above.
 
@@ -171,13 +171,13 @@ Earlier factories (`0x38963E580172ddC7DDb94C8185E7a5E23c32AD11`, `0x28EF9A3C26e3
 
 | Haul | Address | Mix | Fee / horizon |
 | --- | --- | --- | --- |
-| Mag 5 (`MAG5`) | [`0x7DC39a817e2e2225aB93Dd34eb115c81476Ac5cE`](https://sepolia.basescan.org/address/0x7DC39a817e2e2225aB93Dd34eb115c81476Ac5cE) | 25% NVDAc, 25% AAPLc, 20% MSFTc, 20% GOOGLc, 10% TSLAc | 0.5% · 3Y |
-| AI Picks & Shovels (`SHOVEL`) | [`0x0cde3BA4EEA905B4691a6f294be6F47a5d2dfd3c`](https://sepolia.basescan.org/address/0x0cde3BA4EEA905B4691a6f294be6F47a5d2dfd3c) | 30% NVDAc, 20% AMDc, 15% AVGOc, 15% PLTRc, 10% CRWDc, 10% MSFTc | 0.5% · 5Y |
-| Big Tech (`BIGTECH`) | [`0xc8767dB18684E9F993D2a14e795b064adA5A0F36`](https://sepolia.basescan.org/address/0xc8767dB18684E9F993D2a14e795b064adA5A0F36) | 20% AAPLc, 20% MSFTc, 15% GOOGLc, 15% AMZNc, 15% METAc, 15% NFLXc | 0.25% · 5Y |
-| EV & Energy (`WATTS`) | [`0xbDD04b70C5cBEAe04287535BCd8C31eff7C8fc1a`](https://sepolia.basescan.org/address/0xbDD04b70C5cBEAe04287535BCd8C31eff7C8fc1a) | 40% TSLAc, 30% XOMc, 15% AVGOc, 15% AMDc | 0.75% · 3Y |
-| Crypto Rails (`RAILS`) | [`0x3018bF2eC5e2E504c25B41ABa2aBE80796fACFcB`](https://sepolia.basescan.org/address/0x3018bF2eC5e2E504c25B41ABa2aBE80796fACFcB) | 35% MSTRc, 25% CRCLc, 25% HOODc, 15% SOFIc | 0.5% · 3Y |
-| Semis (`SEMIS`) | [`0xded547c181Ca4d2635EB0E6C175951ac2179B3a5`](https://sepolia.basescan.org/address/0xded547c181Ca4d2635EB0E6C175951ac2179B3a5) | 30% NVDAc, 25% AMDc, 20% AVGOc, 15% INTCc, 10% ORCLc | 0% · 5Y |
-| Even Split (`EVEN`) | [`0x36392Ec3Eb0C189a02AAD540363b587e96575fDA`](https://sepolia.basescan.org/address/0x36392Ec3Eb0C189a02AAD540363b587e96575fDA) | 50% NVDAc, 50% AAPLc | 0.5% · 1Y |
+| Mag 5 (`MAG5`) | [`0x073Aa5cEBf3DdadD04C93B2dF4c94C250FB3D844`](https://sepolia.basescan.org/address/0x073Aa5cEBf3DdadD04C93B2dF4c94C250FB3D844) | 25% NVDAc, 25% AAPLc, 20% MSFTc, 20% GOOGLc, 10% TSLAc | 0.5% · 3Y |
+| AI Picks & Shovels (`SHOVEL`) | [`0xFEE59e3d63477Dd2EE746d5F7898C7a501F50600`](https://sepolia.basescan.org/address/0xFEE59e3d63477Dd2EE746d5F7898C7a501F50600) | 30% NVDAc, 20% AMDc, 15% AVGOc, 15% PLTRc, 10% CRWDc, 10% MSFTc | 0.5% · 5Y |
+| Big Tech (`BIGTECH`) | [`0x3B5b746D5ee6FbE43ccfd9b215E3CA0095DFa9D4`](https://sepolia.basescan.org/address/0x3B5b746D5ee6FbE43ccfd9b215E3CA0095DFa9D4) | 20% AAPLc, 20% MSFTc, 15% GOOGLc, 15% AMZNc, 15% METAc, 15% NFLXc | 0.25% · 5Y |
+| EV & Energy (`WATTS`) | [`0x8264895D7bB04673A18e2624dE917F745e1c2A23`](https://sepolia.basescan.org/address/0x8264895D7bB04673A18e2624dE917F745e1c2A23) | 40% TSLAc, 30% XOMc, 15% AVGOc, 15% AMDc | 0.75% · 3Y |
+| Crypto Rails (`RAILS`) | [`0x1dee96D73217945a642B92e56Dc10B07C1e540AA`](https://sepolia.basescan.org/address/0x1dee96D73217945a642B92e56Dc10B07C1e540AA) | 35% MSTRc, 25% CRCLc, 25% HOODc, 15% SOFIc | 0.5% · 3Y |
+| Semis (`SEMIS`) | [`0xae5f9DD40c4dc5fC46C41F14eA701cb7f9f7D565`](https://sepolia.basescan.org/address/0xae5f9DD40c4dc5fC46C41F14eA701cb7f9f7D565) | 30% NVDAc, 25% AMDc, 20% AVGOc, 15% INTCc, 10% ORCLc | 0% · 5Y |
+| Even Split (`EVEN`) | [`0xCfB28A038F00CC525Dacb58a37B195199A4ae64e`](https://sepolia.basescan.org/address/0xCfB28A038F00CC525Dacb58a37B195199A4ae64e) | 50% NVDAc, 50% AAPLc | 0.5% · 1Y |
 
 Twenty mock stocks (official symbols, 8 decimals, mapped to mainnet B20s) are listed in [`deployments/base-sepolia.md`](deployments/base-sepolia.md).
 
