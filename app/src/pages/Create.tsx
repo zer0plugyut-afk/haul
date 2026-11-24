@@ -253,9 +253,18 @@ export function Create() {
             args: [haul, gross],
           })) as readonly [bigint, readonly bigint[]];
           const max = quote[0] + quote[0] / 50n;
-          await writeContractAsync({ address: usdc, abi: mockStockAbi, functionName: "approve", args: [zapper, max] });
+          const allowance = (await client.readContract({
+            address: usdc,
+            abi: mockStockAbi,
+            functionName: "allowance",
+            args: [address, zapper],
+          })) as bigint;
+          if (allowance < max) {
+            const approveHash = await writeContractAsync({ address: usdc, abi: mockStockAbi, functionName: "approve", args: [zapper, max], chainId });
+            await client.waitForTransactionReceipt({ hash: approveHash });
+          }
           const approval = await requestMintApproval(address!, haul, chainId);
-          await writeContractAsync({ address: zapper, abi: haulZapperAbi, functionName: "mintWithUsdc", args: [haul, gross, max, approval.deadline, approval.signature] });
+          await writeContractAsync({ address: zapper, abi: haulZapperAbi, functionName: "mintWithUsdc", args: [haul, gross, max, BigInt(approval.deadline), approval.signature], chainId });
         } else {
           for (const token of tokens) {
             await writeContractAsync({ address: token, abi: mockStockAbi, functionName: "approve", args: [haul, 2n ** 255n] });

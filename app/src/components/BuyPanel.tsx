@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { formatUnits, parseUnits } from "viem";
-import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
+import { useAccount, usePublicClient, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { haulAbi, haulZapperAbi, mockStockAbi } from "../abi";
 import {
   DEFAULT_MIN_BUY_USD,
@@ -38,6 +38,7 @@ export function BuyPanel({
 }) {
   const { zapper, usdc, explorer, chainId } = useAddresses();
   const { address } = useAccount();
+  const client = usePublicClient({ chainId });
   const [usdIn, setUsdIn] = useState(String(DEFAULT_MIN_BUY_USD));
   const [mode, setMode] = useState<"buy" | "sell">("buy");
   const [pay, setPay] = useState<"usdc" | "stocks">("usdc");
@@ -102,16 +103,33 @@ export function BuyPanel({
     try {
       if (pay === "usdc") {
         const max = usdcNeeded + usdcNeeded / 50n; // 2% headroom
+        if (!client) throw new Error("No client");
+        setStep("Approve USDC");
+        const allowance = (await client.readContract({
+          address: usdc,
+          abi: mockStockAbi,
+          functionName: "allowance",
+          args: [address, zapper],
+        })) as bigint;
+        if (allowance < max) {
+          const approveHash = await writeContractAsync({
+            address: usdc,
+            abi: mockStockAbi,
+            functionName: "approve",
+            args: [zapper, max],
+            chainId,
+          });
+          await client.waitForTransactionReceipt({ hash: approveHash });
+        }
         setStep("Checking region");
         const approval = await requestMintApproval(address, haul, chainId);
-        setStep("Approve USDC");
-        await writeContractAsync({ address: usdc, abi: mockStockAbi, functionName: "approve", args: [zapper, max] });
         setStep("Buying with USDC");
         await writeContractAsync({
           address: zapper,
           abi: haulZapperAbi,
           functionName: "mintWithUsdc",
-          args: [haul, gross, max, approval.deadline, approval.signature],
+          args: [haul, gross, max, BigInt(approval.deadline), approval.signature],
+          chainId,
         });
       } else {
         await requestMintApproval(address, haul, chainId);
