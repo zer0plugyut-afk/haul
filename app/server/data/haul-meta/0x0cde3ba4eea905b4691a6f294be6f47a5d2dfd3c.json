@@ -1,0 +1,18 @@
+{
+  "address": "0x0cde3ba4eea905b4691a6f294be6f47a5d2dfd3c",
+  "name": "AI Picks & Shovels",
+  "symbol": "SHOVEL",
+  "tagline": "Chips, cloud and the software that trains the models.",
+  "thesis": "The durable way to sit on AI is not a single model company \u2014 it is the picks and shovels: NVIDIA and AMD for compute, Broadcom for custom silicon, Palantir and CrowdStrike for the software that deploys and defends it, and Microsoft for the cloud those models run on. Weights stay frozen. You are buying the stack, not a headline.",
+  "risks": "Capex pauses, export controls and a digestion year in AI spend would hit the semiconductor sleeve first. Palantir and CrowdStrike can de-rate quickly if growth cools. This haul is concentrated in one theme.",
+  "why": {
+    "NVDAc": "Still the default training and inference vendor.",
+    "AMDc": "The number-two GPU and a hedge if NVIDIA supply tightens.",
+    "AVGOc": "Custom ASICs and networking into the same data centers.",
+    "PLTRc": "The application layer that turns models into contracts.",
+    "CRWDc": "Security spend rides the same enterprise AI budget.",
+    "MSFTc": "Azure is where a lot of that compute is actually sold."
+  },
+  "horizon": "3y+",
+  "updatedAt": "2026-11-21T19:00:00Z"
+}

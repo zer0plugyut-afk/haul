@@ -7,8 +7,19 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DIST = path.join(ROOT, "dist");
-const CACHE_DIR = path.join(ROOT, ".cache");
+const META_SEED = path.join(__dirname, "data", "haul-meta");
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
+const CACHE_DIR = process.env.DATA_DIR ? path.join(DATA_DIR, "cache") : path.join(ROOT, ".cache");
+const META_DIR = process.env.DATA_DIR ? path.join(DATA_DIR, "haul-meta") : META_SEED;
 fs.mkdirSync(CACHE_DIR, { recursive: true });
+fs.mkdirSync(META_DIR, { recursive: true });
+if (META_DIR !== META_SEED && fs.existsSync(META_SEED)) {
+  for (const name of fs.readdirSync(META_SEED)) {
+    const src = path.join(META_SEED, name);
+    const dest = path.join(META_DIR, name);
+    if (fs.statSync(src).isFile() && !fs.existsSync(dest)) fs.copyFileSync(src, dest);
+  }
+}
 
 const PORT = Number(process.env.PORT || 4174);
 const STOCKS_URL = "https://api.coinbase.com/v1/tokenized-stocks";
@@ -375,8 +386,6 @@ app.get("/api/backtest", async (req, res) => {
 });
 
 
-const META_DIR = path.join(__dirname, "data", "haul-meta");
-fs.mkdirSync(META_DIR, { recursive: true });
 const META_LIMITS = { name: 40, symbol: 10, tagline: 120, thesis: 1500, why: 200, risks: 600 };
 const META_HORIZONS = new Set(["3m", "1y", "3y+"]);
 

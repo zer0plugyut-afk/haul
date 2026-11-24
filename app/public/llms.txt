@@ -1,0 +1,62 @@
+# Haul
+
+> Creator-made indexes of Coinbase tokenized stocks on Base. Pick two to six official B20s, freeze target weights, and mint a fully-backed ERC-20 haul. Redeem is in-kind and free. Demo on Base Sepolia only (mock B20s + official Circle USDC). Built for Base Stocks Maxxing, Track 3: Programmable Stock Markets.
+
+The live demo URL is kept private (not listed here). Use this repo and the Base Sepolia addresses below. Do not invent RPC endpoints or secrets.
+
+## Key facts
+
+- Chain: Base Sepolia (84532). Deployer: 0x38A9D3dB2Daf0f623c0b9777B64d3Fbc42e444Ad
+- HaulFactory: 0x8Fc910d399d53c240307035722416afED2d419CC
+- HaulZapper: 0x916985d6367C57FA4F9Bf991401739AF8bF20823
+- MockDex: 0xEF22aeA1897b58e64f7d7a198b160ABdEaa7654D
+- Faucet: 0x5838c70C76Aa7b8075C3b81F53881458dF354Fd9
+- Circle USDC: 0x036CbD53842c5426634e7929541eC2318f3dCF7e
+- HaulNavOracle: 0x74aE64020f26659c7dC5D09FC2A6d3e75680b22D
+- Morpho Blue: 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb
+- AdaptiveCurve IRM: 0x46415998764C29aB2a25CbeA6254146D50D22687
+- EVEN/USDC market id: 0x1a4ca20df2c1d0d70f16cd073606f582911cbb0b556f142a1f5933ffa31af1cd (77% LLTV)
+- Demo hauls: MAG5 0x7DC39a817e2e2225aB93Dd34eb115c81476Ac5cE · SHOVEL 0x0cde3BA4EEA905B4691a6f294be6F47a5d2dfd3c · BIGTECH 0xc8767dB18684E9F993D2a14e795b064adA5A0F36 · WATTS 0xbDD04b70C5cBEAe04287535BCd8C31eff7C8fc1a · RAILS 0x3018bF2eC5e2E504c25B41ABa2aBE80796fACFcB · SEMIS 0xded547c181Ca4d2635EB0E6C175951ac2179B3a5 · EVEN 0x36392Ec3Eb0C189a02AAD540363b587e96575fDA
+- Fees: creator 0–1% (default 0.5%) + 0.25% platform, in haul tokens on mint only; redeem free
+- Rebalance: public `rebalance()` when drift ≥ 5%; MockDex swaps; 1% slippage cap; 0.10% USDC keeper reward
+- Sign-in: “Continue with Base” is mainnet-only (disabled on Sepolia); “Other wallets” opens RainbowKit (includes MetaMask)
+- Agent mode: Coming soon (`/agent`)
+- Nested hauls (a haul inside another haul) are not shipped
+
+## Pages
+
+- [Home](/): landing, programmable section (rebalance, NAV, leaderboard, Morpho)
+- [Explore](/explore): live hauls
+- [Create](/create): 2–6 stocks, thesis, fee, publish
+- [Haul](/h/{address}): NAV vs mint price, backtest, rebalance, buy/redeem
+- [Portfolio](/portfolio)
+- [Creators](/creators) and [Creator](/creators/{address})
+- [Collateral](/collateral): live Morpho EVEN/USDC market, deposit and borrow
+- [Agent mode](/agent): coming soon
+- [Thesis](/thesis), [Docs](/docs), [Risks](/risk), [Terms](/terms)
+- [llms.txt](/llms.txt): this file, served by the app
+
+## API
+
+- GET /api/stocks — official B20 list, icons, NAVs
+- GET /api/backtest?holdings=TICKER:weight,... — 1Y/3Y/5Y history vs SPY and BTC
+- GET /api/meta/{address} — off-chain thesis JSON
+- POST /api/meta/{address} — first write wins
+- GET /api/icon?symbol= — Coinbase token icon
+- GET /llms.txt
+
+## Try it as an agent
+
+1. Read this file and [AGENTS.md](https://github.com/zer0plugyut-afk/haul/blob/main/AGENTS.md). The GitHub repo is private; you need access.
+2. `forge test` and `cd app && npm run build` should pass.
+3. Create flow: Sign in → Other wallets → a Sepolia wallet → `/create` → publish → thesis is stored off-chain.
+4. Buy with official Circle USDC via the zapper, or with mock stocks from the faucet; redeem is always in-kind.
+5. On EVEN, check weights and `rebalance()` when the 5% band is breached.
+6. On `/collateral`, read the Morpho market and (if funded) deposit EVEN and borrow USDC.
+7. Do not deploy to mainnet, do not request or print keys or RPC URLs, and do not publish the live app URL.
+
+## Trust notes
+
+- Mocks are not real securities. MockDex prices are keeper-set, not a live AMM.
+- Some display prices fall back to Yahoo last close; the stale-NAV warning only uses Chainlink-priced components.
+- Thesis JSON is not enforced on-chain. Mint may be paused; redeem may not. Not for US persons.
