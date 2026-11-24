@@ -1,15 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { useReadContract, useReadContracts } from "wagmi";
 import { CirclePlus } from "kubai-icons-react";
-import { haulAbi, haulFactoryAbi } from "../abi";
 import { HaulCard } from "../components/HaulCard";
-import { fetchStocks, type Backtest, type Stock } from "../lib/api";
-import { mockOf } from "../contracts";
-import { useAddresses } from "../lib/net";
 import { feePct } from "../lib/format";
-import { computeWeights, haulTypes, loadBacktest, priceMap, type HaulView } from "../lib/hauls";
+import { haulTypes } from "../lib/hauls";
+import { useHauls } from "../lib/useHauls";
 
 const TABS = [
   { id: "trending", label: "Trending" },
@@ -29,7 +23,7 @@ const KINDS = [
 const FEES = [null, 0, 25, 50] as const;
 
 export function Explore() {
-  const { factory } = useAddresses();
+  const { views, bts, loading, error, refetch } = useHauls();
   const [sp, setSp] = useSearchParams();
   const tab = (TABS.find((t) => t.id === sp.get("tab"))?.id ?? "trending") as Tab;
   const kind = KINDS.find((k) => k.id === sp.get("kind"))?.id ?? "all";
@@ -47,78 +41,6 @@ export function Explore() {
     setSp(next, { replace: true });
   };
 
-  const count = useReadContract({ address: factory, abi: haulFactoryAbi, functionName: "haulCount" });
-  const list = useReadContract({ address: factory, abi: haulFactoryAbi, functionName: "hauls" });
-  const hauls = (list.data as `0x${string}`[] | undefined) ?? [];
-  const meta = useReadContracts({
-    contracts: hauls.flatMap((h) => [
-      { address: h, abi: haulAbi, functionName: "name" } as const,
-      { address: h, abi: haulAbi, functionName: "symbol" } as const,
-      { address: h, abi: haulAbi, functionName: "tagline" } as const,
-      { address: h, abi: haulAbi, functionName: "creator" } as const,
-      { address: h, abi: haulAbi, functionName: "creatorFeeBps" } as const,
-      { address: h, abi: haulAbi, functionName: "platformFeeBps" } as const,
-      { address: h, abi: haulAbi, functionName: "minMint" } as const,
-      { address: h, abi: haulAbi, functionName: "horizonYears" } as const,
-      { address: h, abi: haulAbi, functionName: "tokens" } as const,
-      { address: h, abi: haulAbi, functionName: "unitsPerHaul" } as const,
-      { address: h, abi: haulAbi, functionName: "holderCount" } as const,
-      { address: h, abi: haulAbi, functionName: "totalSupply" } as const,
-      { address: h, abi: haulAbi, functionName: "createdAt" } as const,
-      { address: h, abi: haulAbi, functionName: "mintingPaused" } as const,
-    ]),
-    query: { enabled: hauls.length > 0 },
-  });
-  const stocks = useQuery({ queryKey: ["stocks"], queryFn: fetchStocks, staleTime: 60_000 });
-  const px = priceMap(stocks.data as Stock[] | undefined);
-
-  const views: HaulView[] = useMemo(() => {
-    const r = meta.data;
-    return hauls.map((h, i) => {
-      const b = i * 14;
-      const tokens = (r?.[b + 8]?.result as `0x${string}`[] | undefined) ?? [];
-      const units = (r?.[b + 9]?.result as bigint[] | undefined) ?? [];
-      const symbols = tokens.map((t) => mockOf(t)?.symbol ?? t);
-      const { weights, nav } = computeWeights(tokens, units, px);
-      const supply = (r?.[b + 11]?.result as bigint) ?? 0n;
-      const tvl = (Number(supply) / 1e18) * nav;
-      return {
-        address: h,
-        name: (r?.[b]?.result as string) || "Haul",
-        symbol: (r?.[b + 1]?.result as string) || "",
-        tagline: (r?.[b + 2]?.result as string) || "",
-        creator: (r?.[b + 3]?.result as `0x${string}`) || "0x0000000000000000000000000000000000000000",
-        feeBps: Number(r?.[b + 4]?.result ?? 0),
-        platformFeeBps: Number(r?.[b + 5]?.result ?? 0),
-        minMint: (r?.[b + 6]?.result as bigint) ?? 0n,
-        horizon: Number(r?.[b + 7]?.result ?? 0),
-        tokens,
-        units,
-        holders: Number(r?.[b + 10]?.result ?? 0),
-        supply,
-        createdAt: Number(r?.[b + 12]?.result ?? 0),
-        paused: Boolean(r?.[b + 13]?.result),
-        mocks: tokens.map((t) => mockOf(t)),
-        symbols,
-        weights,
-        nav,
-        tvl,
-      };
-    });
-  }, [hauls, meta.data, stocks.data]);
-
-  const [bts, setBts] = useState<Record<string, Backtest | null>>({});
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const entries = await Promise.all(views.map(async (v) => [v.address, await loadBacktest(v)] as const));
-      if (!cancelled) setBts(Object.fromEntries(entries));
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [views.map((v) => v.address + v.nav.toFixed(2)).join("|")]);
-
   const filtered = views.filter((v) => {
     if (fee != null && v.feeBps > fee) return false;
     if (kind === "all") return true;
@@ -129,7 +51,7 @@ export function Explore() {
   let note: string | null = null;
   if (tab === "trending") {
     cards.sort((a, b) => b.tvl - a.tvl || b.createdAt - a.createdAt);
-    if (cards.every((c) => c.tvl === 0)) note = "Nothing is held yet. Sorted by newest until money moves.";
+    if (cards.length && cards.every((c) => c.tvl === 0)) note = "Nothing is held yet. Sorted by newest until money moves.";
   } else if (tab === "top") {
     cards.sort((a, b) => {
       const ca = bts[a.address]?.cagr?.["3y"] ?? bts[a.address]?.windows.at(-1)?.stats.totalReturn ?? -Infinity;
@@ -142,7 +64,6 @@ export function Explore() {
     cards.sort((a, b) => b.createdAt - a.createdAt);
   }
 
-  void count.data;
 
   return (
     <div className="space-y-10">
@@ -183,13 +104,21 @@ export function Explore() {
         </div>
       </div>
 
-      {note && <p className="fine">{note}</p>}
+      {!loading && !error && note && <p className="fine">{note}</p>}
 
-      {meta.isLoading || list.isLoading ? (
+      {loading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="card h-72 animate-pulse bg-[var(--muted)]" />
           ))}
+        </div>
+      ) : error ? (
+        <div className="card card-pad space-y-3">
+          <h2 className="text-xl font-semibold">Couldn&apos;t load hauls</h2>
+          <p className="text-[var(--muted-foreground)]">The network request failed. Try again.</p>
+          <button type="button" className="btn btn-primary" onClick={() => refetch()}>
+            Try again
+          </button>
         </div>
       ) : cards.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -7,34 +7,48 @@ import { useAddresses } from "./net";
 import { fetchStocks, type Backtest, type Stock } from "./api";
 import { computeWeights, loadBacktest, priceMap, type HaulView } from "./hauls";
 
+const QUERY = { staleTime: 30_000, gcTime: 5 * 60_000, retry: 3, retryDelay: (i: number) => Math.min(1_000 * 2 ** i, 8_000) } as const;
+
 export function useHauls() {
-  const { factory } = useAddresses();
-  const list = useReadContract({ address: factory, abi: haulFactoryAbi, functionName: "hauls" });
+  const { factory, chainId } = useAddresses();
+  const list = useReadContract({
+    address: factory,
+    abi: haulFactoryAbi,
+    functionName: "hauls",
+    chainId,
+    query: QUERY,
+  });
   const hauls = (list.data as `0x${string}`[] | undefined) ?? [];
   const meta = useReadContracts({
-    contracts: hauls.flatMap((h) => [
-      { address: h, abi: haulAbi, functionName: "name" } as const,
-      { address: h, abi: haulAbi, functionName: "symbol" } as const,
-      { address: h, abi: haulAbi, functionName: "tagline" } as const,
-      { address: h, abi: haulAbi, functionName: "creator" } as const,
-      { address: h, abi: haulAbi, functionName: "creatorFeeBps" } as const,
-      { address: h, abi: haulAbi, functionName: "platformFeeBps" } as const,
-      { address: h, abi: haulAbi, functionName: "minMint" } as const,
-      { address: h, abi: haulAbi, functionName: "horizonYears" } as const,
-      { address: h, abi: haulAbi, functionName: "tokens" } as const,
-      { address: h, abi: haulAbi, functionName: "unitsPerHaul" } as const,
-      { address: h, abi: haulAbi, functionName: "holderCount" } as const,
-      { address: h, abi: haulAbi, functionName: "totalSupply" } as const,
-      { address: h, abi: haulAbi, functionName: "createdAt" } as const,
-      { address: h, abi: haulAbi, functionName: "mintingPaused" } as const,
-    ]),
-    query: { enabled: hauls.length > 0 },
+    contracts: hauls.flatMap((h) =>
+      (
+        [
+          "name",
+          "symbol",
+          "tagline",
+          "creator",
+          "creatorFeeBps",
+          "platformFeeBps",
+          "minMint",
+          "horizonYears",
+          "tokens",
+          "unitsPerHaul",
+          "holderCount",
+          "totalSupply",
+          "createdAt",
+          "mintingPaused",
+        ] as const
+      ).map((functionName) => ({ address: h, abi: haulAbi, functionName, chainId }) as const),
+    ),
+    allowFailure: true,
+    query: { ...QUERY, enabled: hauls.length > 0 },
   });
   const stocks = useQuery({ queryKey: ["stocks"], queryFn: fetchStocks, staleTime: 60_000 });
   const px = priceMap(stocks.data as Stock[] | undefined);
 
   const views: HaulView[] = useMemo(() => {
     const r = meta.data;
+    if (!list.data || (hauls.length > 0 && !r)) return [];
     return hauls.map((h, i) => {
       const b = i * 14;
       const tokens = (r?.[b + 8]?.result as `0x${string}`[] | undefined) ?? [];
@@ -66,7 +80,7 @@ export function useHauls() {
         tvl,
       };
     });
-  }, [hauls, meta.data, stocks.data]);
+  }, [hauls, list.data, meta.data, stocks.data]);
 
   const [bts, setBts] = useState<Record<string, Backtest | null>>({});
   useEffect(() => {
@@ -80,7 +94,16 @@ export function useHauls() {
     };
   }, [views.map((v) => v.address + v.nav.toFixed(2)).join("|")]);
 
-  return { views, bts, loading: list.isLoading || meta.isLoading };
+  const listFailed = list.isError && !list.isFetching;
+  const metaFailed = hauls.length > 0 && meta.isError && !meta.isFetching && !meta.data;
+  const loading = (!list.isSuccess && !listFailed) || (hauls.length > 0 && !meta.data && !metaFailed);
+  const error = listFailed || metaFailed ? (list.error ?? meta.error ?? new Error("Failed to load hauls")) : null;
+  const refetch = () => {
+    void list.refetch();
+    void meta.refetch();
+  };
+
+  return { views, bts, loading, error, refetch };
 }
 
 export function backtestReturn(bt: Backtest | null | undefined): number | null {

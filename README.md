@@ -14,53 +14,13 @@ The landing hero — the bag rises beside the headline as official B20s pour in.
 
 ![Landing](docs/shots/landing.png)
 
-Explore — trending hauls, type and max-fee filters, live cards.
-
-![Explore](docs/shots/explore.png)
-
 Create, step 1 — pick two to six official B20s. Live backtest preview on the right.
 
 ![Create · Assets](docs/shots/create-assets.png)
 
-Create, step 2 — name, tagline, thesis, per-asset why, risks, and time horizon, with the same live preview.
-
-![Create · Thesis](docs/shots/create-thesis.png)
-
-Create, step 3 — creator fee (0–1%) and a minimum buy, frozen at publish. Redeem is always free.
-
-![Create · Fee](docs/shots/create-fee.png)
-
-Create, step 4 — review and publish. First buy can be paid in Circle USDC or in the underlying stocks.
-
-![Create · Publish](docs/shots/create-publish.png)
-
-A haul page — holdings, fees, official NAV, thesis, and a historical backtest versus SPY and BTC.
-
-![Haul page](docs/shots/haul-page.png)
-
-Buy with USDC — quote, slippage cap, and a deadline, routed through the testnet MockDex.
-
-![Buy with USDC](docs/shots/buy-usdc.png)
-
-The landing Programmable section — auto-rebalance, live NAV versus mint price, creator leaderboard, and Morpho collateral.
-
-![Programmable](docs/shots/programmable.png)
-
-Creator leaderboard — ranked by backtested performance, then estimated mint fees.
-
-![Creators](docs/shots/creators.png)
-
 Collateral — the live EVEN/USDC Morpho Blue market on Base Sepolia.
 
 ![Collateral](docs/shots/collateral.png)
-
-Sign-in — Continue with Base is mainnet-only on this Sepolia demo; Other wallets opens RainbowKit.
-
-![Sign-in](docs/shots/sign-in.png)
-
-Network switch — Testnet is the Sepolia demo (mocks + faucet + Morpho). Mainnet points at the small live deployment (official B20s, native USDC, Aerodrome routing, 0.5 minimum buy).
-
-![Network switch](docs/shots/network-switch.png)
 
 ## How it works
 

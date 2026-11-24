@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useAccount, useDisconnect } from "wagmi";
+import { useAccount, useConnect, useDisconnect } from "wagmi";
+import { base } from "wagmi/chains";
 import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { Logo } from "./Logo";
+import { useHaulNetwork } from "./NetworkSwitch";
+import { baseAccountConnector } from "../wagmi";
 import baseMark from "../assets/base.svg";
 
 function short(addr: string) {
@@ -12,7 +15,10 @@ function short(addr: string) {
 export function ConnectButton() {
   const { address, isConnected } = useAccount();
   const { disconnect } = useDisconnect();
+  const { connect, isPending, error } = useConnect();
   const { openConnectModal } = useConnectModal();
+  const [net] = useHaulNetwork();
+  const mainnet = net === "mainnet";
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -59,20 +65,43 @@ export function ConnectButton() {
             <h2 id="haul-signin-title" className="mt-5 text-center text-2xl font-semibold tracking-tight">
               Sign in to Haul
             </h2>
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              title="Base Account does not support Base Sepolia"
-              className="mt-6 inline-flex h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full bg-[#0052FF] text-sm font-semibold text-white opacity-55"
-            >
-              <img src={baseMark} alt="" width={20} height={20} className="rounded-[5px] ring-1 ring-white/40" />
-              Continue with Base
-              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-                Mainnet only
-              </span>
-            </button>
-            <p className="fine mt-3 text-center">We&apos;ll create a Base Account for you if you don&apos;t have one. Base Account is mainnet-only, so it is unavailable on this Sepolia demo.</p>
+            {mainnet ? (
+              <>
+                <button
+                  type="button"
+                  disabled={isPending}
+                  className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#0052FF] text-sm font-semibold text-white hover:brightness-110 disabled:cursor-wait disabled:opacity-70"
+                  onClick={() => connect({ connector: baseAccountConnector, chainId: base.id })}
+                >
+                  <img src={baseMark} alt="" width={20} height={20} className="rounded-[5px] ring-1 ring-white/40" />
+                  Continue with Base
+                </button>
+                <p className="fine mt-3 text-center">
+                  We&apos;ll create a Base Account for you if you don&apos;t have one.
+                </p>
+                {error && <p className="fine mt-2 text-center text-red-600">{error.message}</p>}
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  title="Base Account does not support Base Sepolia"
+                  className="mt-6 inline-flex h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full bg-[#0052FF] text-sm font-semibold text-white opacity-55"
+                >
+                  <img src={baseMark} alt="" width={20} height={20} className="rounded-[5px] ring-1 ring-white/40" />
+                  Continue with Base
+                  <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                    Mainnet only
+                  </span>
+                </button>
+                <p className="fine mt-3 text-center">
+                  We&apos;ll create a Base Account for you if you don&apos;t have one. Base Account is mainnet-only, so it is
+                  unavailable on this Sepolia demo.
+                </p>
+              </>
+            )}
 
             <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
               <span className="h-px flex-1 bg-[var(--line)]" />
