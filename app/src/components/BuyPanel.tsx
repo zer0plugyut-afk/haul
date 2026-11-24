@@ -262,7 +262,7 @@ export function BuyPanel({
         </>
       )}
       {hash && (
-        <a className="fine text-[var(--accent-fg)] underline" href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
+        <a className="fine mt-3 inline-flex items-center text-[var(--accent-fg)] underline" href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
           View transaction
         </a>
       )}

@@ -106,23 +106,25 @@ export function RebalanceCard({
       )}
 
       {err && <TxAlert message={err} onDismiss={() => setErr("")} />}
-      {!address ? (
-        <ConnectButton />
-      ) : (
-        <button
-          type="button"
-          className="pill-cta inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={!eligible || isPending || receipt.isLoading}
-          onClick={() => void run()}
-        >
-          {isPending || receipt.isLoading ? "Rebalancing…" : eligible ? "Rebalance" : "Rebalance (in band)"}
-        </button>
-      )}
-      {hash && (
-        <a className="fine text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
-          View transaction
-        </a>
-      )}
+      <div className="flex flex-col items-start gap-3">
+        {!address ? (
+          <ConnectButton />
+        ) : (
+          <button
+            type="button"
+            className="pill-cta inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={!eligible || isPending || receipt.isLoading}
+            onClick={() => void run()}
+          >
+            {isPending || receipt.isLoading ? "Rebalancing…" : eligible ? "Rebalance" : "Rebalance (in band)"}
+          </button>
+        )}
+        {hash && (
+          <a className="fine text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
+            View transaction
+          </a>
+        )}
+      </div>
     </section>
   );
 }

@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { formatUnits, parseUnits } from "viem";
-import { useAccount, useReadContract, useReadContracts, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
+import { useAccount, useBlock, useReadContract, useReadContracts, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import morphoMark from "../assets/morpho.svg";
 import { mockStockAbi } from "../abi";
 import { ConnectButton } from "../components/ConnectButton";
 import { TxAlert } from "../components/TxAlert";
-import { EXPLORER, EVEN_ADDRESS, MORPHO_ADDRESS, MORPHO_LLTV, MORPHO_MARKET_ID, MORPHO_ORACLE, USDC_SEPOLIA } from "../contracts";
+import { EXPLORER, EVEN_ADDRESS, MORPHO_ADDRESS, MORPHO_IRM, MORPHO_LLTV, MORPHO_MARKET_ID, MORPHO_ORACLE, USDC_SEPOLIA } from "../contracts";
 import { friendlyError } from "../lib/errors";
 import { usd } from "../lib/format";
-import { assetsFromShares, haulOracleAbi, MARKET_PARAMS, morphoAbi } from "../morpho";
+import { accrueBorrowAssets, haulOracleAbi, irmAbi, MARKET_PARAMS, maxBorrowAssets, morphoAbi, toAssetsUp } from "../morpho";
 
 const STEPS = [
   { n: "01", title: "Deposit a haul", text: "You supply EVEN, a fully-backed ERC-20 basket, as isolated collateral. Nothing else in Morpho is mixed with it." },
@@ -50,6 +50,14 @@ export function Collateral() {
       : [],
     query: { enabled: !!address },
   });
+  const block = useBlock({ query: { refetchInterval: 15_000 } });
+  const irmRate = useReadContract({
+    address: MORPHO_IRM,
+    abi: irmAbi,
+    functionName: "borrowRateView",
+    args: market.data ? [MARKET_PARAMS, market.data] : undefined,
+    query: { enabled: !!market.data, refetchInterval: 15_000 },
+  });
 
   const m = market.data;
   const supplied = m ? Number(m.totalSupplyAssets) / 1e6 : 0;
@@ -58,14 +66,18 @@ export function Collateral() {
   const price = (oracle.data?.[1]?.result as bigint | undefined) ?? 0n;
   const collateral = pos.data ? BigInt(pos.data[2]) : 0n;
   const borrowShares = pos.data ? BigInt(pos.data[1]) : 0n;
-  const myBorrow = m && borrowShares > 0n && m.totalBorrowShares > 0n
-    ? assetsFromShares(borrowShares, m.totalBorrowAssets, m.totalBorrowShares)
-    : 0n;
+  const elapsed = m && block.data && block.data.timestamp > m.lastUpdate ? block.data.timestamp - m.lastUpdate : 0n;
+  const rate = irmRate.data ?? 0n;
+  const accruedBorrow = m ? accrueBorrowAssets(m.totalBorrowAssets, rate, elapsed) : 0n;
+  const myBorrow = m ? toAssetsUp(borrowShares, accruedBorrow, m.totalBorrowShares) : 0n;
   const collatUsd = price > 0n ? Number((collateral * price) / 10n ** 36n) / 1e6 : 0;
   const myBorrowUsd = Number(myBorrow) / 1e6;
   const ltv = collatUsd > 0 ? myBorrowUsd / collatUsd : 0;
   const lltv = Number(MORPHO_LLTV) / 1e18;
   const health = myBorrowUsd > 0 ? lltv / ltv : null;
+  const maxBorrow = m && price > 0n
+    ? maxBorrowAssets(collateral, price, MORPHO_LLTV, borrowShares, m.totalBorrowAssets, m.totalBorrowShares, rate, elapsed)
+    : 0n;
   const evenBal = (bals.data?.[0]?.result as bigint | undefined) ?? 0n;
   const usdcBal = (bals.data?.[1]?.result as bigint | undefined) ?? 0n;
 
@@ -117,7 +129,7 @@ export function Collateral() {
 
       <p className="fine">
         Your collateral {collateral ? `${Number(formatUnits(collateral, 18)).toFixed(2)} EVEN` : "—"} · borrowed{" "}
-        {myBorrowUsd ? usd(myBorrowUsd) : "—"} · value {collatUsd ? usd(collatUsd) : "—"}. Market{" "}
+        {address ? `${fmtUsdc(myBorrow)} USDC` : "—"} · value {collatUsd ? usd(collatUsd) : "—"}. Market{" "}
         <a className="text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/address/${MORPHO_ADDRESS}`} target="_blank" rel="noreferrer">
           Morpho Blue
         </a>
@@ -153,6 +165,8 @@ export function Collateral() {
           decimals={6}
           label="USDC"
           disabled={!address}
+          max={maxBorrow}
+          meta={address ? `LTV ${(ltv * 100).toFixed(1)}% · Health ${health == null ? "—" : health.toFixed(2)}` : undefined}
           onGo={async (write, amt) => {
             await write({
               address: MORPHO_ADDRESS,
@@ -166,6 +180,13 @@ export function Collateral() {
       {!address && <ConnectButton />}
     </div>
   );
+}
+
+function fmtUsdc(wei: bigint): string {
+  const s = formatUnits(wei, 6);
+  if (!s.includes(".")) return `${s}.00`;
+  const [i, f] = s.split(".");
+  return f.length >= 2 ? s : `${i}.${f.padEnd(2, "0")}`;
 }
 
 function Stat({ k, children }: { k: string; children: React.ReactNode }) {
@@ -183,6 +204,8 @@ function ActionCard({
   decimals,
   label,
   disabled,
+  max,
+  meta,
   onGo,
 }: {
   title: string;
@@ -191,17 +214,31 @@ function ActionCard({
   decimals: number;
   label: string;
   disabled: boolean;
+  max?: bigint;
+  meta?: string;
   onGo: (write: ReturnType<typeof useWriteContract>["writeContractAsync"], amt: bigint) => Promise<void>;
 }) {
   const { writeContractAsync, data: hash, isPending } = useWriteContract();
   const receipt = useWaitForTransactionReceipt({ hash });
   const [val, setVal] = useState("");
   const [err, setErr] = useState("");
+  let amt = 0n;
+  let parseBad = false;
+  if (val.trim()) {
+    try {
+      amt = parseUnits(val.trim(), decimals);
+    } catch {
+      parseBad = true;
+    }
+  }
+  const overMax = max != null && !parseBad && amt > max;
+  const maxLabel = max != null ? `Max you can borrow is ${fmtUsdc(max)} USDC` : "";
   const run = async () => {
     setErr("");
     try {
-      const amt = parseUnits(val || "0", decimals);
+      if (parseBad) throw new Error("Enter a valid amount.");
       if (amt <= 0n) throw new Error("Enter an amount.");
+      if (max != null && amt > max) throw new Error(maxLabel);
       await onGo(writeContractAsync, amt);
     } catch (e) {
       setErr(friendlyError(e));
@@ -214,29 +251,53 @@ function ActionCard({
         <p className="fine mt-1">{hint}</p>
       </div>
       <label className="block">
-        <span className="label">{label}</span>
+        <span className="label flex items-center justify-between gap-3">
+          {label}
+          {max != null && (
+            <button
+              type="button"
+              className="text-[11px] font-medium tracking-wide text-[var(--accent-fg)] hover:underline disabled:opacity-50"
+              disabled={disabled || max <= 0n}
+              onClick={() => {
+                setVal(formatUnits(max, decimals));
+                setErr("");
+              }}
+            >
+              MAX
+            </button>
+          )}
+        </span>
         <input
           className="mt-1.5 h-11 w-full rounded-full border border-[var(--line)] px-4 text-sm"
           inputMode="decimal"
           value={val}
-          onChange={(e) => setVal(e.target.value)}
+          onChange={(e) => {
+            setVal(e.target.value);
+            setErr("");
+          }}
           disabled={disabled}
         />
       </label>
-      {err && <TxAlert message={err} onDismiss={() => setErr("")} />}
-      {hash && (
-        <a className="fine text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
-          View transaction
-        </a>
+      {max != null && (
+        <p className={`fine ${overMax ? "text-loss" : ""}`}>{maxLabel}</p>
       )}
-      <button
-        type="button"
-        className="pill-cta inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
-        disabled={disabled || isPending || receipt.isLoading}
-        onClick={() => void run()}
-      >
-        {isPending || receipt.isLoading ? "Confirm in wallet…" : title}
-      </button>
+      {meta && <p className="fine">{meta}</p>}
+      {err && <TxAlert message={err} onDismiss={() => setErr("")} />}
+      <div className="flex flex-col items-start gap-3">
+        <button
+          type="button"
+          className="pill-cta inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={disabled || isPending || receipt.isLoading || overMax || parseBad || (max != null && max <= 0n)}
+          onClick={() => void run()}
+        >
+          {isPending || receipt.isLoading ? "Confirm in wallet…" : title}
+        </button>
+        {hash && (
+          <a className="fine text-[var(--accent-fg)] hover:underline" href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer">
+            View transaction
+          </a>
+        )}
+      </div>
     </section>
   );
 }
