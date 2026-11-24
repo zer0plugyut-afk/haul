@@ -207,11 +207,14 @@ export function Create() {
       if (!client) throw new Error("No client");
       const tokens = picks.map((p) => catalog.find((m) => m.symbol === p.symbol)!.sepolia);
       const units = unitsFor(picks);
+      const rawBps = picks.map((p) => Math.round((p.weight / totalW) * 10_000));
+      const drift = rawBps.reduce((s, n) => s + n, 0) - 10_000;
+      if (rawBps.length) rawBps[0] -= drift;
       const createHash = await writeContractAsync({
         address: FACTORY_ADDRESS,
         abi: haulFactoryAbi,
         functionName: "createHaul",
-        args: [name, symbol.toUpperCase(), tagline, tokens, units, feeBps, parseUnits(String(minBuy), 18), horizonOnChain(horizon)],
+        args: [name, symbol.toUpperCase(), tagline, tokens, units, rawBps.map((n) => n), 500, feeBps, parseUnits(String(minBuy), 18), horizonOnChain(horizon)],
       });
       await client.waitForTransactionReceipt({ hash: createHash });
       const created = (await client.readContract({

@@ -57,6 +57,20 @@ contract MockDexTest is Test {
         return Haul(factory.createHaul("Duo", "DUO", "Two names.", t, u, 50, 20e18, 3));
     }
 
+    function test_sellStock() public {
+        uint256 amount = 1e8;
+        usdc.mint(address(dex), 1_000 * 1e6);
+        nvda.mint(bob, amount);
+        uint256 expected = dex.quote(address(nvda), amount);
+        vm.startPrank(bob);
+        nvda.approve(address(dex), amount);
+        uint256 paid = dex.sell(address(nvda), amount, expected);
+        vm.stopPrank();
+        assertEq(paid, expected);
+        assertEq(nvda.balanceOf(bob), 0);
+        assertEq(usdc.balanceOf(bob), 10_000 * 1e6 + expected);
+    }
+
     function test_quoteAndBuyStock() public {
         uint256 amount = 1e8; // one share
         uint256 cost = dex.quote(address(nvda), amount);

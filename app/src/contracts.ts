@@ -5,10 +5,10 @@ export const CHAIN_ID = baseSepolia.id;
 export const EXPLORER = "https://sepolia.basescan.org";
 export const MAINNET_EXPLORER = "https://basescan.org";
 
-export const FACTORY_ADDRESS = "0x38963E580172ddC7DDb94C8185E7a5E23c32AD11" as const;
+export const FACTORY_ADDRESS = "0x8Fc910d399d53c240307035722416afED2d419CC" as const;
 export const FAUCET_ADDRESS = "0x5838c70C76Aa7b8075C3b81F53881458dF354Fd9" as const;
-export const DEX_ADDRESS = "0x86adc56b9642e0c0830A8266E6F862A557246F29" as const;
-export const ZAPPER_ADDRESS = "0x6c984A9bA334597ed2971728968eeC802D1351f5" as const;
+export const DEX_ADDRESS = "0xEF22aeA1897b58e64f7d7a198b160ABdEaa7654D" as const;
+export const ZAPPER_ADDRESS = "0x916985d6367C57FA4F9Bf991401739AF8bF20823" as const;
 export const DEPLOYER = "0x38A9D3dB2Daf0f623c0b9777B64d3Fbc42e444Ad" as const;
 
 /** Circle's official USDC on Base Sepolia (6 decimals). */

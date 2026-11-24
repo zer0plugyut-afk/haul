@@ -18,6 +18,7 @@ contract MockDex {
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
     event PriceSet(address indexed token, uint256 priceUsdcPerShare);
     event Bought(address indexed buyer, address indexed token, uint256 amount, uint256 usdcPaid);
+    event Sold(address indexed seller, address indexed token, uint256 amount, uint256 usdcPaid);
 
     error NotOwner();
     error ZeroAddress();
@@ -73,6 +74,16 @@ contract MockDex {
         _transferFrom(address(usdc), msg.sender, address(this), paid);
         _transfer(token, msg.sender, amount);
         emit Bought(msg.sender, token, amount, paid);
+    }
+
+    /// @notice Sell `amount` raw units of `token` to this shop for USDC at the keeper-set price.
+    function sell(address token, uint256 amount, uint256 minUsdc) external returns (uint256 paid) {
+        if (amount == 0) revert Slippage();
+        paid = quote(token, amount);
+        if (paid < minUsdc) revert Slippage();
+        _transferFrom(token, msg.sender, address(this), amount);
+        _transfer(address(usdc), msg.sender, paid);
+        emit Sold(msg.sender, token, amount, paid);
     }
 
     function withdraw(address token, address to, uint256 amount) external onlyOwner {

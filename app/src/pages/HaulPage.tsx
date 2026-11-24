@@ -3,12 +3,13 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { formatUnits, isAddress } from "viem";
 import { useReadContract, useReadContracts } from "wagmi";
-import { haulAbi } from "../abi";
 import { BacktestView } from "../components/BacktestView";
 import { BuyPanel } from "../components/BuyPanel";
+import { RebalanceCard } from "../components/RebalanceCard";
 import { ShareButton } from "../components/ShareCard";
 import { StockLogo } from "../components/StockLogo";
-import { EXPLORER, MAINNET_EXPLORER, mockOf } from "../contracts";
+import { haulAbi, haulZapperAbi } from "../abi";
+import { EXPLORER, MAINNET_EXPLORER, ZAPPER_ADDRESS, mockOf } from "../contracts";
 import { fetchBacktest, fetchStocks, isNavStale, underlyingTicker, type Stock } from "../lib/api";
 import { assetColor, compact, feePct, horizonLabel, shortAddr, usd } from "../lib/format";
 import { fetchMeta } from "../lib/meta";
@@ -61,6 +62,20 @@ export function HaulPage() {
     query: { enabled: !!haul && !!creator },
   });
 
+  const targets = useReadContract({
+    address: haul,
+    abi: haulAbi,
+    functionName: "targetWeightBps",
+    query: { enabled: !!haul },
+  });
+  const mintQuote = useReadContract({
+    address: ZAPPER_ADDRESS,
+    abi: haulZapperAbi,
+    functionName: "quoteMint",
+    args: haul ? [haul, 10n ** 18n] : undefined,
+    query: { enabled: !!haul },
+  });
+
   const mocks = tokens.map((t) => mockOf(t));
   const symbols: string[] = tokens.map((t, i) => mocks[i]?.symbol ?? shortAddr(t));
   const stocks = useQuery({ queryKey: ["stocks"], queryFn: fetchStocks, staleTime: 60_000 });
@@ -76,6 +91,7 @@ export function HaulPage() {
   const nav = values.reduce((a, b) => a + b, 0);
   const weights = values.map((v) => (nav > 0 ? (v / nav) * 100 : 0));
   const tvl = (Number(supply) / 1e18) * nav;
+  const mintUsd = mintQuote.data ? Number((mintQuote.data as readonly [bigint, bigint[]])[0]) / 1e6 : 0;
   const official = (s: string): Stock | undefined => navBySym.get(s);
 
   const backtest = useQuery({
@@ -83,7 +99,11 @@ export function HaulPage() {
     queryFn: () =>
       fetchBacktest(
         symbols
-          .map((s, i) => ({ ticker: underlyingTicker(s), weight: (weights[i] ?? 0) / 100 }))
+          .map((s, i) => {
+            const tw = targets.data as readonly number[] | undefined;
+            const w = tw && tw.length === symbols.length ? Number(tw[i]) / 10000 : (weights[i] ?? 0) / 100;
+            return { ticker: underlyingTicker(s), weight: w };
+          })
           .filter((h) => h.weight > 0 && !h.ticker.startsWith("0x")),
       ),
     enabled: symbols.length >= 2 && weights.some((w) => w > 0),
@@ -120,6 +140,8 @@ export function HaulPage() {
           </div>
           <dl className="rise stat-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" style={{ "--i": 2 } as React.CSSProperties}>
             <Meta k="NAV">{nav ? usd(nav) : "—"}</Meta>
+            <Meta k="Mint price">{mintUsd ? usd(mintUsd) : "—"}</Meta>
+            <Meta k="vs NAV">{mintUsd && nav ? `${mintUsd >= nav ? "+" : ""}${(((mintUsd - nav) / nav) * 100).toFixed(2)}%` : "—"}</Meta>
             <Meta k="Held">{tvl ? usd(tvl, 0) : "—"}</Meta>
             <Meta k="Holders">{holders}</Meta>
             <Meta k="Fee">{feePct(feeBps)} + {feePct(platformFeeBps)}</Meta>
@@ -172,6 +194,8 @@ export function HaulPage() {
           </p>
         </div>
       </div>
+
+      <RebalanceCard haul={haul} symbols={symbols} />
 
       {backtest.data && !backtest.data.error && <BacktestView a={backtest.data} />}
       {backtest.data?.error && <p className="callout callout-warn">Backtest unavailable: {backtest.data.error}</p>}
