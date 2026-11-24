@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { StockLogo } from "./StockLogo";
 import type { HaulView } from "../lib/hauls";
 import type { Backtest } from "../lib/api";
-import { assetColor, feePct, pct, shortAddr, tone, usd } from "../lib/format";
+import { assetColor, feePct, pct, shortAddr, usd } from "../lib/format";
 
 export function HaulCard({
   haul,
@@ -20,7 +20,7 @@ export function HaulCard({
   const headline = cagr ?? win?.stats.totalReturn ?? null;
   const cagrLabel = cagr != null ? "per yr" : win ? "total" : "";
   const liveDays = haul.createdAt ? Math.max(0, Math.floor((Date.now() / 1000 - haul.createdAt) / 86400)) : 0;
-  const liveRet = liveDays >= 1 ? null : null; // brand-new hauls have no live path yet
+  const ageLabel = !haul.createdAt || liveDays < 1 ? "New" : `${liveDays}d`;
 
   return (
     <Link
@@ -60,27 +60,23 @@ export function HaulCard({
         <div>
           <div className="label">Backtest {win?.label ?? "3Y"}{cagrLabel ? ` · ${cagrLabel}` : ""}</div>
           <div className={`big-num mt-1.5 text-[30px] ${headline == null ? "text-[var(--muted-foreground)]" : headline >= 0 ? "text-gain" : "text-loss"}`}>
-            {headline == null ? "—" : pct(headline, 0)}
+            {headline == null ? (backtest === undefined ? "…" : "New") : pct(headline, 0)}
           </div>
         </div>
         <div className="text-right">
           <div className="label">Live</div>
           <div className="num mt-1.5 text-sm font-medium">
-            {liveRet != null ? (
-              <>
-                <span className={tone(liveRet)}>{pct(liveRet)}</span>{" "}
-                <span className="text-[var(--muted-foreground)]">{liveDays}d</span>
-              </>
-            ) : (
-              <span className="text-[var(--muted-foreground)]">— {liveDays}d</span>
-            )}
+            <span className="text-[var(--muted-foreground)]">{ageLabel}</span>
           </div>
         </div>
       </div>
 
       <div className="num flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-[var(--muted-foreground)]">
         <span>
-          <span className="text-[var(--foreground)]">{haul.tvl ? usd(haul.tvl, 0) : "—"}</span> held
+          <span className="text-[var(--foreground)]">{haul.nav ? usd(haul.nav) : "…"}</span> NAV
+        </span>
+        <span>
+          <span className="text-[var(--foreground)]">{haul.tvl ? usd(haul.tvl, 0) : usd(0, 0)}</span> held
         </span>
         <span>
           <span className="text-[var(--foreground)]">{haul.holders}</span> holders

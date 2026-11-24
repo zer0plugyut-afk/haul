@@ -138,10 +138,7 @@ export function HaulPage() {
             <h1 className="display text-[clamp(40px,7vw,76px)]">{name}</h1>
             <p className="max-w-2xl text-lg leading-relaxed text-[var(--muted-foreground)]">{tagline}</p>
           </div>
-          <dl className="rise stat-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" style={{ "--i": 2 } as React.CSSProperties}>
-            <Meta k="NAV">{nav ? usd(nav) : "—"}</Meta>
-            <Meta k="Mint price">{mintUsd ? usd(mintUsd) : "—"}</Meta>
-            <Meta k="vs NAV">{mintUsd && nav ? `${mintUsd >= nav ? "+" : ""}${(((mintUsd - nav) / nav) * 100).toFixed(2)}%` : "—"}</Meta>
+          <dl className="rise stat-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" style={{ "--i": 2 } as React.CSSProperties}>
             <Meta k="Held">{tvl ? usd(tvl, 0) : "—"}</Meta>
             <Meta k="Holders">{holders}</Meta>
             <Meta k="Fee">{feePct(feeBps)} + {feePct(platformFeeBps)}</Meta>
@@ -179,6 +176,19 @@ export function HaulPage() {
           )}
         </div>
         <div id="buy" className="space-y-3 lg:sticky lg:top-24 lg:self-start">
+          <div className="card flex items-end justify-between gap-3 px-5 py-4">
+            <div>
+              <div className="label">NAV per token</div>
+              <div className="num mt-1 text-[28px] font-semibold tracking-tight text-[var(--accent-fg)]">{nav ? usd(nav) : "…"}</div>
+            </div>
+            <div className="text-right">
+              <div className="num text-sm font-medium">{mintUsd ? usd(mintUsd) : "…"}</div>
+              <div className="fine">Mint price</div>
+              <div className={`num mt-1 text-sm font-medium ${mintUsd && nav && mintUsd >= nav ? "text-gain" : mintUsd && nav ? "text-loss" : ""}`}>
+                {mintUsd && nav ? `${mintUsd >= nav ? "+" : ""}${(((mintUsd - nav) / nav) * 100).toFixed(2)}% vs NAV` : "…"}
+              </div>
+            </div>
+          </div>
           <BuyPanel
             haul={haul}
             name={symbol || name}

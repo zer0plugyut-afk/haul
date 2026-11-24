@@ -1,8 +1,6 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { useReadContract, useReadContracts } from "wagmi";
 import {
   ArrowRight,
   BadgePercent,
@@ -24,19 +22,17 @@ import { PriceTape } from "../components/PriceTape";
 import { ConnectButton } from "../components/ConnectButton";
 import { HaulCard } from "../components/HaulCard";
 import { HaulFlow } from "../components/HaulFlow";
-import { haulAbi, haulFactoryAbi } from "../abi";
 import {
   DISCLAIMER,
   EXPLORER,
   FACTORY_ADDRESS,
-  MOCK_BY_SEPOLIA,
   MOCK_LIST,
   X_URL,
   ZAPPER_ADDRESS,
 } from "../contracts";
-import { fetchStocks, type Stock } from "../lib/api";
 import { compact } from "../lib/format";
-import { computeWeights, priceMap, type HaulView } from "../lib/hauls";
+import { useHauls } from "../lib/useHauls";
+import morphoMark from "../assets/morpho.svg";
 
 const STEPS = [
   { icon: CirclePlus, title: "Pick 2–6 stocks", text: "Official Coinbase B20s on Base. Set frozen weights that sum to 100%." },
@@ -58,6 +54,7 @@ const PROGRAMMABLE = [
   { icon: Repeat, title: "Auto-rebalance", text: "Each haul has frozen target weights and a 5% drift band. Anyone can call rebalance() once a name drifts past the band. Swaps go through MockDex with a slippage cap, and the caller is paid a 0.10% USDC keeper reward.", href: "/explore", cta: "See hauls" },
   { icon: ChartLine, title: "Live NAV vs mint price", text: "Every haul page shows NAV from the vault’s holdings next to the MockDex mint price, and a backtest at target weights — the same history API as the hero chart.", href: "/explore", cta: "Open a haul" },
   { icon: UsersRound, title: "Creator leaderboard", text: "Creators are ranked by the backtested performance of their hauls, then by estimated fees earned on mints. Each creator has a public page.", href: "/creators", cta: "View leaders" },
+  { icon: "morpho", title: "Morpho collateral", text: "A haul is an ERC-20, so it can back a loan. On Base Sepolia, EVEN is listed on Morpho Blue: deposit the haul, borrow official USDC, and watch LTV and health.", href: "/collateral", cta: "Open collateral" },
 ];
 
 const TRUST = [
@@ -123,68 +120,8 @@ function Strip() {
   return <div className="strip-pattern h-8 border-y border-[var(--line)]" aria-hidden />;
 }
 
-function useHaulViews(): HaulView[] {
-  const list = useReadContract({ address: FACTORY_ADDRESS, abi: haulFactoryAbi, functionName: "hauls" });
-  const hauls = (list.data as `0x${string}`[] | undefined) ?? [];
-  const meta = useReadContracts({
-    contracts: hauls.flatMap((h) => [
-      { address: h, abi: haulAbi, functionName: "name" } as const,
-      { address: h, abi: haulAbi, functionName: "symbol" } as const,
-      { address: h, abi: haulAbi, functionName: "tagline" } as const,
-      { address: h, abi: haulAbi, functionName: "creator" } as const,
-      { address: h, abi: haulAbi, functionName: "creatorFeeBps" } as const,
-      { address: h, abi: haulAbi, functionName: "platformFeeBps" } as const,
-      { address: h, abi: haulAbi, functionName: "minMint" } as const,
-      { address: h, abi: haulAbi, functionName: "horizon" } as const,
-      { address: h, abi: haulAbi, functionName: "tokens" } as const,
-      { address: h, abi: haulAbi, functionName: "unitsPerHaul" } as const,
-      { address: h, abi: haulAbi, functionName: "holders" } as const,
-      { address: h, abi: haulAbi, functionName: "totalSupply" } as const,
-      { address: h, abi: haulAbi, functionName: "createdAt" } as const,
-      { address: h, abi: haulAbi, functionName: "mintingPaused" } as const,
-    ]),
-    query: { enabled: hauls.length > 0 },
-  });
-  const stocks = useQuery({ queryKey: ["stocks"], queryFn: fetchStocks, staleTime: 60_000 });
-  const px = priceMap(stocks.data as Stock[] | undefined);
-  return useMemo(() => {
-    const r = meta.data;
-    return hauls.map((h, i) => {
-      const b = i * 14;
-      const tokens = (r?.[b + 8]?.result as `0x${string}`[] | undefined) ?? [];
-      const units = (r?.[b + 9]?.result as bigint[] | undefined) ?? [];
-      const symbols = tokens.map((t) => MOCK_BY_SEPOLIA[t.toLowerCase()]?.symbol ?? t);
-      const { weights, nav } = computeWeights(tokens, units, px);
-      const supply = (r?.[b + 11]?.result as bigint) ?? 0n;
-      const tvl = (Number(supply) / 1e18) * nav;
-      return {
-        address: h,
-        name: (r?.[b]?.result as string) || "Haul",
-        symbol: (r?.[b + 1]?.result as string) || "",
-        tagline: (r?.[b + 2]?.result as string) || "",
-        creator: (r?.[b + 3]?.result as `0x${string}`) || "0x0000000000000000000000000000000000000000",
-        feeBps: Number(r?.[b + 4]?.result ?? 0),
-        platformFeeBps: Number(r?.[b + 5]?.result ?? 0),
-        minMint: (r?.[b + 6]?.result as bigint) ?? 0n,
-        horizon: Number(r?.[b + 7]?.result ?? 0),
-        tokens,
-        units,
-        holders: Number(r?.[b + 10]?.result ?? 0),
-        supply,
-        createdAt: Number(r?.[b + 12]?.result ?? 0),
-        paused: Boolean(r?.[b + 13]?.result),
-        mocks: tokens.map((t) => MOCK_BY_SEPOLIA[t.toLowerCase()]),
-        symbols,
-        weights,
-        nav,
-        tvl,
-      };
-    });
-  }, [hauls, meta.data, stocks.data]);
-}
-
 export function Landing() {
-  const views = useHaulViews();
+  const { views, bts } = useHauls();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [openPour, setOpenPour] = useState(0);
   const [pourKey, setPourKey] = useState(0);
@@ -236,7 +173,7 @@ export function Landing() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.12 }}
             >
-              Pick two to six Coinbase stock tokens, set the weights, and mint a single fully-backed index. Anyone can follow it. Redeem anytime, no house, no bets.
+              Pick two to six Coinbase stock tokens, set the weights, and mint a single fully-backed index. Anyone can follow or rebalance it. On Sepolia you can also borrow USDC against a haul on Morpho. Redeem anytime, no house, no bets.
             </motion.p>
             <motion.div
               className="mt-7 flex flex-wrap gap-3"
@@ -383,7 +320,7 @@ export function Landing() {
             title="Weights that can move. Value you can read. Creators you can rank."
             lede="A haul is an ERC-20 index token: it can rebalance in public, show a live NAV against the mint price, and appear on a creator leaderboard."
           />
-          <div className="mt-10 grid border-y border-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid border-y border-[var(--line)] sm:grid-cols-2">
             {PROGRAMMABLE.map((s, i) => (
               <Reveal
                 key={s.title}
@@ -452,7 +389,7 @@ export function Landing() {
                   transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                   className="relative z-10"
                 >
-                  <HaulCard haul={heroCard} i={0} />
+                  <HaulCard haul={heroCard} backtest={bts[heroCard.address]} i={0} />
                 </motion.div>
                 <div className="pointer-events-none absolute inset-4 -z-0 translate-x-4 translate-y-6 rounded-3xl bg-[var(--blue-50)]" aria-hidden />
               </div>
@@ -473,7 +410,7 @@ export function Landing() {
               <div className="grid gap-4 px-5 sm:px-8 md:grid-cols-3">
                 {row.map((h, i) => (
                   <Reveal key={h.address} delay={i * 0.08}>
-                    <HaulCard haul={h} i={i} />
+                    <HaulCard haul={h} backtest={bts[h.address]} i={i} />
                   </Reveal>
                 ))}
               </div>
