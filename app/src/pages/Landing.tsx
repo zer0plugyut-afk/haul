@@ -121,7 +121,6 @@ function Strip() {
 
 export function Landing() {
   const { factory, zapper, explorer } = useAddresses();
-  const [net] = useHaulNetwork();
   const { views, bts } = useHauls();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [openPour, setOpenPour] = useState(0);

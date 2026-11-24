@@ -59,7 +59,7 @@ export function useHauls() {
         supply,
         createdAt: Number(r?.[b + 12]?.result ?? 0),
         paused: Boolean(r?.[b + 13]?.result),
-        mocks: tokens.map((t) => MOCK_BY_SEPOLIA[t.toLowerCase()]),
+        mocks: tokens.map((t) => mockOf(t)),
         symbols,
         weights,
         nav,
