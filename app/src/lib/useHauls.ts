@@ -37,6 +37,7 @@ export function useHauls() {
           "totalSupply",
           "createdAt",
           "mintingPaused",
+          "targetWeightBps",
         ] as const
       ).map((functionName) => ({ address: h, abi: haulAbi, functionName, chainId }) as const),
     ),
@@ -50,11 +51,16 @@ export function useHauls() {
     const r = meta.data;
     if (!list.data || (hauls.length > 0 && !r)) return [];
     return hauls.map((h, i) => {
-      const b = i * 14;
+      const b = i * 15;
       const tokens = (r?.[b + 8]?.result as `0x${string}`[] | undefined) ?? [];
       const units = (r?.[b + 9]?.result as bigint[] | undefined) ?? [];
       const symbols = tokens.map((t) => mockOf(t)?.symbol ?? t);
-      const { weights, nav } = computeWeights(tokens, units, px);
+      const computed = computeWeights(tokens, units, px);
+      let { weights, nav } = computed;
+      if (nav <= 0 || !weights.some((w) => w > 0)) {
+        const targets = (r?.[b + 14]?.result as readonly (number | bigint)[] | undefined) ?? [];
+        if (targets.length === tokens.length) weights = targets.map((b) => Number(b) / 100);
+      }
       const supply = (r?.[b + 11]?.result as bigint) ?? 0n;
       const tvl = (Number(supply) / 1e18) * nav;
       return {

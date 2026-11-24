@@ -86,7 +86,7 @@ export function HaulCard({
           fee <span className="text-[var(--foreground)]">{feePct(haul.feeBps)}</span>
         </span>
         <span>
-          min <span className="text-[var(--foreground)]">{usd(Number(haul.minMint) / 1e18, 0)}</span>
+          min <span className="text-[var(--foreground)]">{usd(Number(haul.minMint) / 1e18)}</span>
         </span>
       </div>
     </Link>

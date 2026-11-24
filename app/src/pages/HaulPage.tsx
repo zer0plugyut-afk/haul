@@ -91,7 +91,14 @@ export function HaulPage() {
     return (Number(units[i] ?? 0n) / 1e8) * nav;
   });
   const nav = values.reduce((a, b) => a + b, 0);
-  const weights = values.map((v) => (nav > 0 ? (v / nav) * 100 : 0));
+  const heldWeights = values.map((v) => (nav > 0 ? (v / nav) * 100 : 0));
+  const targetWeights = (targets.data as readonly (number | bigint)[] | undefined)?.map((b) => Number(b) / 100);
+  const weights =
+    nav > 0 && heldWeights.some((w) => w > 0)
+      ? heldWeights
+      : targetWeights && targetWeights.length === symbols.length
+        ? targetWeights
+        : heldWeights;
   const tvl = (Number(supply) / 1e18) * nav;
   const mintUsd = mintQuote.data ? Number((mintQuote.data as readonly [bigint, bigint[]])[0]) / 1e6 : 0;
   const official = (s: string): Stock | undefined => navBySym.get(s);

@@ -1,6 +1,6 @@
 import type { Stock, Backtest } from "./api";
 import { fetchBacktest, underlyingTicker } from "./api";
-import { MOCK_BY_SEPOLIA, type MockToken } from "../contracts";
+import { mockOf, type MockToken } from "../contracts";
 
 export type HaulView = {
   address: `0x${string}`;
@@ -26,12 +26,12 @@ export type HaulView = {
 };
 
 export function symbolOf(addr: string): string {
-  return MOCK_BY_SEPOLIA[addr.toLowerCase()]?.symbol ?? addr;
+  return mockOf(addr)?.symbol ?? addr;
 }
 
 export function computeWeights(tokens: `0x${string}`[], units: bigint[], priceOf: (symbol: string) => number): { weights: number[]; nav: number } {
   const values = tokens.map((t, i) => {
-    const sym = MOCK_BY_SEPOLIA[t.toLowerCase()]?.symbol;
+    const sym = mockOf(t)?.symbol;
     const px = (sym && priceOf(sym)) || 0;
     return (Number(units[i] ?? 0n) / 1e8) * px;
   });
