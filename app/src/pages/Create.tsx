@@ -575,10 +575,14 @@ export function Create() {
             </div>
             <p className="fine">
               {pay === "usdc"
-                ? "We'll mint the haul, then buy the first $20+ with Circle USDC through the testnet MockDex."
-                : "We'll mint the haul, then pull the mock stocks from your wallet. Use the faucet if you need inventory."}
+                ? (network === "mainnet"
+                  ? "We'll mint the haul, then buy the first units with USDC through Aerodrome."
+                  : "We'll mint the haul, then buy the first units with Circle USDC through the testnet MockDex.")
+                : (network === "mainnet"
+                  ? "We'll mint the haul, then pull the official B20s from your wallet."
+                  : "We'll mint the haul, then pull the mock stocks from your wallet. Use the faucet if you need inventory.")}
             </p>
-            {pay === "stocks" && <FaucetButton />}
+            {pay === "stocks" && network !== "mainnet" && <FaucetButton />}
           </div>
 
           <label className="flex items-start gap-2.5 text-sm leading-relaxed">

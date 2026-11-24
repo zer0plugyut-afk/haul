@@ -7,7 +7,7 @@ import { useAddresses } from "../lib/net";
 import { ProfileAvatar } from "../components/ProfileAvatar";
 
 export function Creator() {
-  const { explorer } = useAddresses();
+  const { explorer, network } = useAddresses();
   const { address } = useParams();
   const creator = address && isAddress(address) ? (address as `0x${string}`) : undefined;
   const { views, bts, loading } = useHauls();
@@ -32,7 +32,7 @@ export function Creator() {
         </h1>
         <p className="fine mt-2">
           <a className="text-[var(--accent-fg)] hover:underline" href={`${explorer}/address/${creator}`} target="_blank" rel="noreferrer">
-            Sepolia address
+            {network === "mainnet" ? "Base address" : "Sepolia address"}
           </a>
         </p>
       </div>

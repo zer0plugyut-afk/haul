@@ -14,7 +14,7 @@ export function friendlyError(err: unknown): string {
     return "You rejected the request in your wallet.";
   }
   if (text.includes("wrong network") || text.includes("chain mismatch") || text.includes("chainid") && text.includes("84532") || text.includes("unsupported chain")) {
-    return "You're on the wrong network. Switch to Base Sepolia.";
+    return "You're on the wrong network. Switch to the Base network selected in the app.";
   }
   if (
     text.includes("insufficient funds") ||

@@ -36,7 +36,8 @@ export function BuyPanel({
   symbols: string[];
   paused: boolean;
 }) {
-  const { zapper, usdc, explorer, chainId } = useAddresses();
+  const { zapper, usdc, explorer, chainId, network } = useAddresses();
+  const mainnet = network === "mainnet";
   const { address } = useAccount();
   const client = usePublicClient({ chainId });
   const [usdIn, setUsdIn] = useState(String(DEFAULT_MIN_BUY_USD));
@@ -189,14 +190,14 @@ export function BuyPanel({
             <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--muted)] px-3 py-2.5">
               <UsdcLogo size={20} className="mt-0.5" />
               <div className="min-w-0 text-xs leading-relaxed">
-                <div className="font-semibold text-[var(--foreground)]">Circle USDC on Base Sepolia</div>
+                <div className="font-semibold text-[var(--foreground)]">{mainnet ? "USDC on Base" : "Circle USDC on Base Sepolia"}</div>
                 <a className="num break-all text-[var(--accent-fg)] hover:underline" href={`${explorer}/token/${usdc}`} target="_blank" rel="noreferrer">
                   {usdc}
                 </a>
                 <p className="mt-1 text-[var(--muted-foreground)]">
-                  Testnet only: a MockDex sells the mock stocks at the last Coinbase / Chainlink (or Yahoo) price. On mainnet this
-                  would route through Aerodrome or Uniswap with native USDC{" "}
-                  <span className="num">{USDC_MAINNET.slice(0, 8)}…{USDC_MAINNET.slice(-4)}</span>.
+                  {mainnet
+                    ? "Buys route through Aerodrome with native USDC."
+                    : "Testnet only: a MockDex sells the mock stocks at the last Coinbase / Chainlink (or Yahoo) price."}
                 </p>
                 {address && (
                   <p className="mt-1 num">
@@ -204,17 +205,21 @@ export function BuyPanel({
                     {usdcNeeded > 0n ? ` · quote ${Number(formatUnits(usdcNeeded, USDC_DECIMALS)).toFixed(2)} USDC` : ""}
                   </p>
                 )}
-                <a
-                  href="https://faucet.circle.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`mt-2 inline-flex items-center gap-1.5 font-semibold text-[var(--accent-fg)] hover:underline ${!address || usdcBal === 0n ? "rounded-full bg-white px-3 py-1.5 ring-1 ring-[var(--border)]" : ""}`}
-                >
-                  <Faucet size={16} variant="color" color="#0052FF" trigger="parent" />
-                  Get test USDC
-                </a>
-                {(!address || usdcBal === 0n) && (
-                  <p className="mt-1 text-[var(--muted-foreground)]">Open Circle’s faucet and pick Base Sepolia.</p>
+                {!mainnet && (
+                  <>
+                    <a
+                      href="https://faucet.circle.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`mt-2 inline-flex items-center gap-1.5 font-semibold text-[var(--accent-fg)] hover:underline ${!address || usdcBal === 0n ? "rounded-full bg-white px-3 py-1.5 ring-1 ring-[var(--border)]" : ""}`}
+                    >
+                      <Faucet size={16} variant="color" color="#0052FF" trigger="parent" />
+                      Get test USDC
+                    </a>
+                    {(!address || usdcBal === 0n) && (
+                      <p className="mt-1 text-[var(--muted-foreground)]">Open Circle’s faucet and pick Base Sepolia.</p>
+                    )}
+                  </>
                 )}
               </div>
             </div>

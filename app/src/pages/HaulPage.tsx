@@ -16,7 +16,8 @@ import { assetColor, compact, feePct, horizonLabel, shortAddr, usd } from "../li
 import { fetchMeta } from "../lib/meta";
 
 export function HaulPage() {
-  const { zapper, explorer } = useAddresses();
+  const { zapper, explorer, network } = useAddresses();
+  const mainnet = network === "mainnet";
   const { address } = useParams();
   const haul = address && isAddress(address) ? (address as `0x${string}`) : undefined;
   const reads = useReadContracts({
@@ -132,7 +133,7 @@ export function HaulPage() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
         <div className="min-w-0 space-y-7">
           <div className="rise flex flex-wrap items-center justify-between gap-3" style={{ "--i": 0 } as React.CSSProperties}>
-            <span className="badge badge-live">Live on Base Sepolia</span>
+            <span className="badge badge-live">{mainnet ? "Live on Base" : "Live on Base Sepolia"}</span>
             <ShareButton name={name} tagline={tagline} />
           </div>
           <div className="rise space-y-3" style={{ "--i": 1 } as React.CSSProperties}>
@@ -172,15 +173,17 @@ export function HaulPage() {
               Created {createdLabel} UTC · creator {shortAddr(creator)} holds {supply === 0n ? "—" : `${creatorHoldPct.toFixed(1)}%`} · supply{" "}
               <span className="num">{Number(formatUnits(supply, 18)).toFixed(2)}</span> ·{" "}
               <a className="text-[var(--accent-fg)] hover:underline" href={`${explorer}/address/${haul}`} target="_blank" rel="noreferrer">
-                Sepolia contract
+                {mainnet ? "Base contract" : "Sepolia contract"}
               </a>
             </p>
           </div>
           {stale && (
             <p className="callout">
               Official NAV looks frozen (weekend or holiday). Display prices are the last published reference values, not a live
-              execution price. On mainnet, minting would pause; Sepolia testnet minting still uses the last NAV so you can try the
-              flow.
+              execution price.
+              {mainnet
+                ? " Minting uses the last published reference prices."
+                : " On mainnet, minting would pause; Sepolia testnet minting still uses the last NAV so you can try the flow."}
             </p>
           )}
         </div>
@@ -208,8 +211,9 @@ export function HaulPage() {
             paused={paused}
           />
           <p className="fine px-1">
-            Names, icons and prices come from Coinbase&apos;s official B20 list on Base. These Sepolia tokens are mocks of those
-            contracts. Redeem is always in-kind, never USDC.
+            {mainnet
+              ? "Names, icons and prices come from Coinbase's official B20 list on Base. This haul holds official B20s. Redeem is always in-kind, never USDC."
+              : "Names, icons and prices come from Coinbase's official B20 list on Base. These Sepolia tokens are mocks of those contracts. Redeem is always in-kind, never USDC."}
           </p>
         </div>
       </div>
