@@ -3,6 +3,8 @@ import cors from "cors";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { privateKeyToAccount } from "viem/accounts";
+import { isAddress } from "viem";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -471,6 +473,93 @@ app.get("/api/icon", async (req, res) => {
     res.end(buf);
   } catch {
     res.status(502).end();
+  }
+});
+
+
+const BLOCKED_COUNTRIES = new Set(["US", "GU", "MP", "PR", "VI", "AS", "UM", "CU", "IR", "KP", "SY"]);
+const BLOCKED_UA_REGIONS = new Set(["43", "40", "14", "09"]);
+const APPROVAL_TTL = 15 * 60;
+const REGION_MSG = "Not available in your region";
+
+function headerCountry(req) {
+  const c = String(req.headers["cf-ipcountry"] || req.headers["x-vercel-ip-country"] || req.headers["x-country-code"] || "").trim().toUpperCase();
+  const r = String(req.headers["cf-region-code"] || req.headers["x-vercel-ip-country-region"] || "").trim().toUpperCase();
+  return { country: c || null, region: r || null };
+}
+
+function clientIp(req) {
+  const xff = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  const ip = xff || req.socket?.remoteAddress || "";
+  return ip.replace(/^::ffff:/, "");
+}
+
+async function lookupPlace(ip) {
+  if (!ip || ip === "127.0.0.1" || ip === "::1") return { country: null, region: null };
+  try {
+    const r = await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,countryCode,region`);
+    if (!r.ok) return { country: null, region: null };
+    const j = await r.json();
+    if (j.status !== "success") return { country: null, region: null };
+    return { country: String(j.countryCode || "").toUpperCase() || null, region: String(j.region || "").toUpperCase() || null };
+  } catch {
+    return { country: null, region: null };
+  }
+}
+
+function placeAllowed(country, region) {
+  if (process.env.HAUL_DEV_COUNTRY) {
+    country = String(process.env.HAUL_DEV_COUNTRY).trim().toUpperCase();
+    region = String(process.env.HAUL_DEV_REGION || region || "").trim().toUpperCase();
+  }
+  if (!country || !/^[A-Z]{2}$/.test(country) || country[0] === "X" || country === "AA" || country === "ZZ") return false;
+  if (BLOCKED_COUNTRIES.has(country)) return false;
+  if (country === "UA") {
+    const code = /^(?:UA-)?([0-9]{2})$/.exec(region || "")?.[1];
+    if (!code) return false;
+    if (BLOCKED_UA_REGIONS.has(code)) return false;
+  }
+  return true;
+}
+
+function approverAccount() {
+  const raw = String(process.env.APPROVER_KEY || "").trim();
+  if (!raw) return null;
+  const key = (raw.startsWith("0x") ? raw : `0x${raw}`);
+  return privateKeyToAccount(/** @type {`0x${string}`} */ (key));
+}
+
+app.post("/api/approval", async (req, res) => {
+  try {
+    const buyer = String(req.body?.buyer || "");
+    const haul = String(req.body?.haul || "");
+    if (!isAddress(buyer) || !isAddress(haul)) return res.status(400).json({ error: "Invalid address" });
+    if (req.body?.declaration !== true) return res.status(403).json({ error: REGION_MSG });
+    let { country, region } = headerCountry(req);
+    if (!country) {
+      const looked = await lookupPlace(clientIp(req));
+      country = looked.country;
+      region = region || looked.region;
+    }
+    if (!placeAllowed(country, region)) return res.status(403).json({ error: REGION_MSG });
+    const account = approverAccount();
+    const zapper = process.env.ZAPPER_ADDRESS;
+    const chainId = Number(process.env.CHAIN_ID || 84532);
+    if (!account || !zapper || !isAddress(zapper)) return res.status(503).json({ error: "Approvals are not configured." });
+    const deadline = BigInt(Math.floor(Date.now() / 1000) + APPROVAL_TTL);
+    const signature = await account.signTypedData({
+      domain: { name: "HaulZapper", version: "1", chainId, verifyingContract: /** @type {`0x${string}`} */ (zapper) },
+      types: { MintApproval: [
+        { name: "buyer", type: "address" },
+        { name: "haul", type: "address" },
+        { name: "deadline", type: "uint256" },
+      ] },
+      primaryType: "MintApproval",
+      message: { buyer, haul, deadline },
+    });
+    res.json({ buyer, haul, deadline: deadline.toString(), signature, approver: account.address });
+  } catch {
+    res.status(500).json({ error: "Could not issue an approval." });
   }
 });
 

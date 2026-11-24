@@ -5,6 +5,8 @@ import {IERC20} from "./interfaces/IERC20.sol";
 import {IHaulFactory} from "./interfaces/IHaulFactory.sol";
 import {ReentrancyGuard} from "./lib/ReentrancyGuard.sol";
 import {SafeERC20} from "./lib/SafeERC20.sol";
+import {B20Constants} from "./b20/B20Constants.sol";
+import {B20Policy} from "./b20/B20Policy.sol";
 import {MockDex} from "./mocks/MockDex.sol";
 
 /// @title Haul
@@ -69,6 +71,7 @@ contract Haul is IERC20, ReentrancyGuard {
     error InsufficientAllowance();
     error CannotRescueComponent();
     error InvalidWeights();
+    error PolicyForbids(bytes32 scope, address account);
     error InvalidDriftBand();
     error NoDex();
     error CannotRebalanceNested();
@@ -215,8 +218,10 @@ contract Haul is IERC20, ReentrancyGuard {
 
         uint256 n = _tokens.length;
         for (uint256 i; i < n; ++i) {
+            address token = _tokens[i];
+            _requireTransferPolicies(token, msg.sender, address(this), address(this));
             uint256 needed = _mulCeil(_unitsPerHaul[i], gross, HAUL_PRECISION);
-            IERC20(_tokens[i]).safeTransferFrom(msg.sender, address(this), needed);
+            IERC20(token).safeTransferFrom(msg.sender, address(this), needed);
         }
 
         if (creatorFee > 0) _mint(creator, creatorFee);
@@ -234,8 +239,10 @@ contract Haul is IERC20, ReentrancyGuard {
 
         uint256 n = _tokens.length;
         for (uint256 i; i < n; ++i) {
+            address token = _tokens[i];
+            _requireTransferPolicies(token, address(this), msg.sender, address(this));
             uint256 payout = _mulFloor(_unitsPerHaul[i], amount, HAUL_PRECISION);
-            if (payout > 0) IERC20(_tokens[i]).safeTransfer(msg.sender, payout);
+            if (payout > 0) IERC20(token).safeTransfer(msg.sender, payout);
         }
 
         emit Redeemed(msg.sender, amount);
@@ -476,5 +483,12 @@ contract Haul is IERC20, ReentrancyGuard {
             if (u == 0) revert ZeroUnits();
             _unitsPerHaul[i] = u;
         }
+    }
+
+    /// @dev Checks the three B20 transfer scopes: sender, receiver, executor.
+    function _requireTransferPolicies(address token, address sender, address receiver, address executor) internal view {
+        B20Policy.requireAuthorized(token, B20Constants.TRANSFER_SENDER_POLICY, sender);
+        B20Policy.requireAuthorized(token, B20Constants.TRANSFER_RECEIVER_POLICY, receiver);
+        B20Policy.requireAuthorized(token, B20Constants.TRANSFER_EXECUTOR_POLICY, executor);
     }
 }

@@ -27,6 +27,7 @@ import {
 import { fetchBacktest, fetchStocks, underlyingTicker, type Backtest, type Stock } from "../lib/api";
 import { isEligible } from "../lib/eligibility";
 import { friendlyError } from "../lib/errors";
+import { requestMintApproval } from "../lib/approval";
 import { feePct, usd } from "../lib/format";
 import {
   HORIZON_LABEL,
@@ -253,7 +254,8 @@ export function Create() {
           })) as readonly [bigint, readonly bigint[]];
           const max = quote[0] + quote[0] / 50n;
           await writeContractAsync({ address: USDC_SEPOLIA, abi: mockStockAbi, functionName: "approve", args: [ZAPPER_ADDRESS, max] });
-          await writeContractAsync({ address: ZAPPER_ADDRESS, abi: haulZapperAbi, functionName: "mintWithUsdc", args: [haul, gross, max, zapDeadline()] });
+          const approval = await requestMintApproval(address!, haul);
+          await writeContractAsync({ address: ZAPPER_ADDRESS, abi: haulZapperAbi, functionName: "mintWithUsdc", args: [haul, gross, max, approval.deadline, approval.signature] });
         } else {
           for (const token of tokens) {
             await writeContractAsync({ address: token, abi: mockStockAbi, functionName: "approve", args: [haul, 2n ** 255n] });

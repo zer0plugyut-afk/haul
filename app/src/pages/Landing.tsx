@@ -20,6 +20,7 @@ import { Pour } from "../components/Pour";
 import { HeroChart } from "../components/HeroChart";
 import { PriceTape } from "../components/PriceTape";
 import { ConnectButton } from "../components/ConnectButton";
+import { MainnetComingSoon, NetworkSwitch, useHaulNetwork } from "../components/NetworkSwitch";
 import { HaulCard } from "../components/HaulCard";
 import { HaulFlow } from "../components/HaulFlow";
 import {
@@ -121,6 +122,7 @@ function Strip() {
 }
 
 export function Landing() {
+  const [net] = useHaulNetwork();
   const { views, bts } = useHauls();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [openPour, setOpenPour] = useState(0);
@@ -130,6 +132,21 @@ export function Landing() {
   const featured = [...views].sort((a, b) => b.tvl - a.tvl || b.createdAt - a.createdAt);
   const heroCard = featured[0];
   const row = featured.slice(0, 3);
+
+  if (net === "mainnet") {
+    return (
+      <div className="min-h-dvh bg-white text-[var(--foreground)]">
+        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center gap-4 px-5 py-4 sm:px-8">
+          <Logo href="/" />
+          <div className="ml-auto flex items-center gap-2">
+            <NetworkSwitch />
+            <ConnectButton />
+          </div>
+        </header>
+        <MainnetComingSoon />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-dvh bg-white text-[var(--foreground)]">
@@ -148,7 +165,8 @@ export function Landing() {
             <Link to="/explore" className="hover:text-[var(--foreground)]">Explore</Link>
             <a href="#faq" className="hover:text-[var(--foreground)]">FAQ</a>
           </nav>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <NetworkSwitch />
             <ConnectButton />
           </div>
         </header>

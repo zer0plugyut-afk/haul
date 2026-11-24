@@ -37,6 +37,9 @@ export function friendlyError(err: unknown): string {
   if (text.includes("cooldownactive") || text.includes("cooldown")) {
     return "The faucet is on a 24-hour cooldown for this wallet.";
   }
+  if (text.includes("badapproval") || text.includes("not available in your region")) {
+    return "Not available in your region";
+  }
   if (text.includes("slippage") || text.includes("maxusdc")) {
     return "The USDC quote moved. Try again.";
   }

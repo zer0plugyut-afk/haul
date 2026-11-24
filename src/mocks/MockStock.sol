@@ -2,11 +2,16 @@
 pragma solidity ^0.8.24;
 
 import {IERC20} from "../interfaces/IERC20.sol";
+import {B20Constants} from "../b20/B20Constants.sol";
+import {B20Policy} from "../b20/B20Policy.sol";
+import {IB20Policy} from "../b20/IB20Policy.sol";
 
 /// @title MockStock
-/// @notice Simple 8-decimal ERC-20 used as a Base Sepolia stand-in for a Coinbase B20.
+/// @notice Testnet stand-in for a Coinbase B20, including the B20 policy interface
+///         (`policyId` / `updatePolicy` and transfer sender/receiver/executor checks)
+///         so Haul and the zapper can use the same `_authorized` path as on mainnet.
 /// @dev Testnet only. Not issued by any issuer and not a real security.
-contract MockStock is IERC20 {
+contract MockStock is IERC20, IB20Policy {
     string public name;
     string public symbol;
     uint8 public immutable decimals;
@@ -15,11 +20,13 @@ contract MockStock is IERC20 {
 
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
+    mapping(bytes32 => uint64) private _policyId;
 
     error NotOwner();
     error ZeroAddress();
     error InsufficientBalance();
     error InsufficientAllowance();
+    error UnsupportedPolicyType();
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert NotOwner();
@@ -32,6 +39,28 @@ contract MockStock is IERC20 {
         symbol = symbol_;
         decimals = decimals_;
         owner = owner_;
+    }
+
+    function TRANSFER_SENDER_POLICY() external pure returns (bytes32) {
+        return B20Constants.TRANSFER_SENDER_POLICY;
+    }
+
+    function TRANSFER_RECEIVER_POLICY() external pure returns (bytes32) {
+        return B20Constants.TRANSFER_RECEIVER_POLICY;
+    }
+
+    function TRANSFER_EXECUTOR_POLICY() external pure returns (bytes32) {
+        return B20Constants.TRANSFER_EXECUTOR_POLICY;
+    }
+
+    function policyId(bytes32 policyScope) public view returns (uint64) {
+        if (!_knownScope(policyScope)) revert UnsupportedPolicyType();
+        return _policyId[policyScope];
+    }
+
+    function updatePolicy(bytes32 policyScope, uint64 newPolicyId) external onlyOwner {
+        if (!_knownScope(policyScope)) revert UnsupportedPolicyType();
+        _policyId[policyScope] = newPolicyId;
     }
 
     function mint(address to, uint256 amount) external onlyOwner {
@@ -69,6 +98,9 @@ contract MockStock is IERC20 {
 
     function _transfer(address from, address to, uint256 amount) internal {
         if (from == address(0) || to == address(0)) revert ZeroAddress();
+        B20Policy.requireAuthorized(address(this), B20Constants.TRANSFER_SENDER_POLICY, from);
+        B20Policy.requireAuthorized(address(this), B20Constants.TRANSFER_RECEIVER_POLICY, to);
+        B20Policy.requireAuthorized(address(this), B20Constants.TRANSFER_EXECUTOR_POLICY, msg.sender);
         uint256 bal = balanceOf[from];
         if (bal < amount) revert InsufficientBalance();
         unchecked {
@@ -76,5 +108,11 @@ contract MockStock is IERC20 {
             balanceOf[to] += amount;
         }
         emit Transfer(from, to, amount);
+    }
+
+    function _knownScope(bytes32 scope) private pure returns (bool) {
+        return scope == B20Constants.TRANSFER_SENDER_POLICY || scope == B20Constants.TRANSFER_RECEIVER_POLICY
+            || scope == B20Constants.TRANSFER_EXECUTOR_POLICY || scope == B20Constants.MINT_RECEIVER_POLICY
+            || scope == B20Constants.SEIZE_EXEMPT_POLICY || scope == B20Constants.SEIZE_RECEIVER_POLICY;
     }
 }

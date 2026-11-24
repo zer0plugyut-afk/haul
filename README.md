@@ -2,7 +2,7 @@
 
 **Pack it. Hold it. Your keys.**
 
-Creator-made indexes of Coinbase tokenized stocks on Base. Pick two to six official B20s, set the weights, and mint a **haul** — an ERC-20 basket that is fully backed by the underlying tokens locked in its own vault. Anyone can mint into an existing haul. Redeeming burns your haul tokens and returns your share of every stock, in-kind, to your wallet. There is no house and no pooled bets.
+Creator-made indexes of Coinbase tokenized stocks on Base. Pick two to six official B20s, set the weights, and mint a **haul** — an ERC-20 basket that is fully backed by the underlying tokens locked in its own vault. Anyone can mint into an existing haul. Redeeming burns your haul tokens and returns your share of every stock, in-kind, to your wallet. There is no house and no pooled bets. If live weights drift past a 5% band, anyone can call `rebalance()` and the caller is paid a 0.10% USDC keeper reward. A haul is a standard ERC-20, so it can be used as Morpho collateral to borrow USDC.
 
 Built for Base’s [Stocks Maxxing](https://www.base.org/stocksmaxxing) contest (Track 3: Programmable Stock Markets).
 

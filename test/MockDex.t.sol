@@ -5,10 +5,11 @@ import {Test} from "forge-std/Test.sol";
 import {Haul} from "../src/Haul.sol";
 import {HaulFactory} from "../src/HaulFactory.sol";
 import {HaulZapper} from "../src/HaulZapper.sol";
+import {ApprovalHelper} from "./Approval.sol";
 import {MockDex} from "../src/mocks/MockDex.sol";
 import {MockStock} from "../src/mocks/MockStock.sol";
 
-contract MockDexTest is Test {
+contract MockDexTest is Test, ApprovalHelper {
     HaulFactory factory;
     MockDex dex;
     HaulZapper zapper;
@@ -30,6 +31,7 @@ contract MockDexTest is Test {
 
         dex = new MockDex(address(usdc), address(this));
         zapper = new HaulZapper(address(dex), address(factory));
+        installApprover(zapper);
 
         // $130 and $345 per share, USDC 6 decimals
         dex.setPrice(address(nvda), 130_000_000);
@@ -92,7 +94,7 @@ contract MockDexTest is Test {
 
         vm.startPrank(bob);
         usdc.approve(address(zapper), needed);
-        (uint256 toUser, uint256 paid) = zapper.mintWithUsdc(address(haul), gross, needed, block.timestamp + 1 hours);
+        (uint256 toUser, uint256 paid) = zapper.mintWithUsdc(address(haul), gross, needed, block.timestamp + 1 hours, signMint(zapper, bob, address(haul), block.timestamp + 1 hours));
         vm.stopPrank();
 
         assertEq(paid, needed);
@@ -110,7 +112,7 @@ contract MockDexTest is Test {
         vm.startPrank(bob);
         usdc.approve(address(zapper), needed);
         vm.expectRevert(HaulZapper.Slippage.selector);
-        zapper.mintWithUsdc(address(haul), 20e18, needed - 1, block.timestamp + 1 hours);
+        zapper.mintWithUsdc(address(haul), 20e18, needed - 1, block.timestamp + 1 hours, signMint(zapper, bob, address(haul), block.timestamp + 1 hours));
         vm.stopPrank();
     }
 
@@ -120,7 +122,7 @@ contract MockDexTest is Test {
         vm.startPrank(bob);
         usdc.approve(address(zapper), needed);
         vm.expectRevert(HaulZapper.Expired.selector);
-        zapper.mintWithUsdc(address(haul), 20e18, needed, block.timestamp - 1);
+        zapper.mintWithUsdc(address(haul), 20e18, needed, block.timestamp - 1, signMint(zapper, bob, address(haul), block.timestamp - 1));
         vm.stopPrank();
     }
 }

@@ -5,10 +5,11 @@ import {Test} from "forge-std/Test.sol";
 import {Haul} from "../src/Haul.sol";
 import {HaulFactory} from "../src/HaulFactory.sol";
 import {HaulZapper} from "../src/HaulZapper.sol";
+import {ApprovalHelper} from "./Approval.sol";
 import {MockDex} from "../src/mocks/MockDex.sol";
 import {MockStock} from "../src/mocks/MockStock.sol";
 
-contract SecurityTest is Test {
+contract SecurityTest is Test, ApprovalHelper {
     HaulFactory factory;
     MockDex dex;
     HaulZapper zapper;
@@ -33,6 +34,7 @@ contract SecurityTest is Test {
 
         dex = new MockDex(address(usdc), address(this));
         zapper = new HaulZapper(address(dex), address(factory));
+        installApprover(zapper);
         dex.setPrice(address(nvda), 130_000_000);
         dex.setPrice(address(aapl), 345_000_000);
         nvda.mint(address(dex), 10_000 * 1e8);
@@ -108,7 +110,7 @@ contract SecurityTest is Test {
         vm.startPrank(bob);
         usdc.approve(address(zapper), needed);
         vm.expectRevert(HaulZapper.MintingIsPaused.selector);
-        zapper.mintWithUsdc(address(haul), 20e18, needed, block.timestamp + 1 hours);
+        zapper.mintWithUsdc(address(haul), 20e18, needed, block.timestamp + 1 hours, signMint(zapper, bob, address(haul), block.timestamp + 1 hours));
         vm.stopPrank();
 
         uint256 held = haul.balanceOf(bob);

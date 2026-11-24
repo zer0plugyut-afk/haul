@@ -13,6 +13,7 @@ import {
   zapDeadline,
 } from "../contracts";
 import { isEligible } from "../lib/eligibility";
+import { requestMintApproval } from "../lib/approval";
 import { friendlyError } from "../lib/errors";
 import { feePct, usd } from "../lib/format";
 import { ConnectButton } from "./ConnectButton";
@@ -102,6 +103,8 @@ export function BuyPanel({
     try {
       if (pay === "usdc") {
         const max = usdcNeeded + usdcNeeded / 50n; // 2% headroom
+        setStep("Checking region");
+        const approval = await requestMintApproval(address, haul);
         setStep("Approve USDC");
         await writeContractAsync({ address: USDC_SEPOLIA, abi: mockStockAbi, functionName: "approve", args: [ZAPPER_ADDRESS, max] });
         setStep("Buying with USDC");
@@ -109,9 +112,11 @@ export function BuyPanel({
           address: ZAPPER_ADDRESS,
           abi: haulZapperAbi,
           functionName: "mintWithUsdc",
-          args: [haul, gross, max, zapDeadline()],
+          args: [haul, gross, max, approval.deadline, approval.signature],
         });
       } else {
+        await requestMintApproval(address, haul);
+
         for (let i = 0; i < tokens.length; i++) {
           const token = tokens[i]!;
           const amount = needed[i] ?? 0n;
