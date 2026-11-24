@@ -4,14 +4,13 @@ pragma solidity ^0.8.24;
 import {IERC20} from "../interfaces/IERC20.sol";
 import {B20Constants} from "../b20/B20Constants.sol";
 import {B20Policy} from "../b20/B20Policy.sol";
-import {IB20Policy} from "../b20/IB20Policy.sol";
 
 /// @title MockStock
 /// @notice Testnet stand-in for a Coinbase B20, including the B20 policy interface
 ///         (`policyId` / `updatePolicy` and transfer sender/receiver/executor checks)
 ///         so Haul and the zapper can use the same `_authorized` path as on mainnet.
 /// @dev Testnet only. Not issued by any issuer and not a real security.
-contract MockStock is IERC20, IB20Policy {
+contract MockStock is IERC20 {
     string public name;
     string public symbol;
     uint8 public immutable decimals;

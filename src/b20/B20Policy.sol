@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {IB20Policy} from "./IB20Policy.sol";
+import {IB20} from "./IB20.sol";
 import {IPolicyRegistry} from "./IPolicyRegistry.sol";
 
 /// @title B20Policy
@@ -18,7 +18,7 @@ library B20Policy {
     ///      and every check hits `policyId` + `isAuthorized`.
     function authorized(address token, bytes32 scope, address account) internal view returns (bool) {
         if (POLICY_REGISTRY.code.length == 0) return true;
-        (bool ok, uint256 policy) = readWord(token, abi.encodeCall(IB20Policy.policyId, (scope)), gasleft());
+        (bool ok, uint256 policy) = readWord(token, abi.encodeCall(IB20.policyId, (scope)), gasleft());
         if (!ok || policy > type(uint64).max) return false;
         uint256 answer;
         (ok, answer) = readWord(
