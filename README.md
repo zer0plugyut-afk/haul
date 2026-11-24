@@ -42,6 +42,26 @@ Buy with USDC — quote, slippage cap, and a deadline, routed through the testne
 
 ![Buy with USDC](docs/shots/buy-usdc.png)
 
+The landing Programmable section — auto-rebalance, live NAV versus mint price, creator leaderboard, and Morpho collateral.
+
+![Programmable](docs/shots/programmable.png)
+
+Creator leaderboard — ranked by backtested performance, then estimated mint fees.
+
+![Creators](docs/shots/creators.png)
+
+Collateral — the live EVEN/USDC Morpho Blue market on Base Sepolia.
+
+![Collateral](docs/shots/collateral.png)
+
+Sign-in — Continue with Base is mainnet-only on this Sepolia demo; Other wallets opens RainbowKit.
+
+![Sign-in](docs/shots/sign-in.png)
+
+Network switch — Testnet is the live demo. Mainnet shows Coming online until a mainnet deployment is live.
+
+![Network switch](docs/shots/network-switch.png)
+
 ## How it works
 
 1. **Create.** You pick two to six official Coinbase B20 symbols, freeze the weights, write a thesis, and set a creator fee (0–1%, default 0.5%). The factory deploys a new Haul token. Target weights are frozen at creation. Units per haul start from those weights and are updated only when a public rebalance lands.
