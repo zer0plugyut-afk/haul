@@ -156,6 +156,8 @@ a { color: inherit; text-decoration: none; }
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .seg-item[aria-selected="true"] {
   background: #fff;
@@ -611,3 +613,71 @@ svg.lucide {
 }
 .pour-again:hover { background: rgba(255,255,255,0.2); }
 .pour-acc button { width: 100%; text-align: left; }
+
+.token-table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+.token-table th,
+.token-table td {
+  padding: 0.4rem 0.6rem 0.4rem 0;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.token-table th {
+  font-weight: 500;
+}
+.token-table th:nth-child(1),
+.token-table td:nth-child(1) { width: 5.5rem; }
+.token-table th:nth-child(3),
+.token-table td:nth-child(3),
+.token-table th:nth-child(4),
+.token-table td:nth-child(4) { width: 7.25rem; }
+.token-table-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.token-table tbody tr { border-top: 1px solid var(--border); }
+@media (max-width: 640px) {
+  .token-table,
+  .token-table thead,
+  .token-table tbody,
+  .token-table tr,
+  .token-table th,
+  .token-table td { display: block; width: 100%; }
+  .token-table thead { display: none; }
+  .token-table tbody { display: flex; flex-direction: column; gap: 0.75rem; }
+  .token-table tbody tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    padding: 0.85rem 1rem;
+  }
+  .token-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.2rem 0;
+    overflow-wrap: anywhere;
+  }
+  .token-table-name {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: unset;
+    text-align: right;
+  }
+  .token-table td::before {
+    content: attr(data-label);
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+}

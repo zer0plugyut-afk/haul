@@ -1,11 +1,13 @@
 import {
   DEX_ADDRESS,
+  EXPLORER,
+  MAINNET_EXPLORER,
   MOCK_LIST,
   PLATFORM_FEE_BPS,
   USDC_MAINNET,
 } from "../contracts";
 import { useAddresses } from "../lib/net";
-import { feePct } from "../lib/format";
+import { feePct, shortAddr } from "../lib/format";
 
 export function Docs() {
   const pack = useAddresses();
@@ -53,28 +55,46 @@ export function Docs() {
           <div>HaulZapper <code className="num">{pack.zapper}</code></div>
           <div>Circle USDC <code className="num">{pack.usdc}</code></div>
         </dl>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-left text-[var(--muted-foreground)]">
-              <tr>
-                <th className="py-1 pr-3 font-medium">Symbol</th>
-                <th className="py-1 pr-3 font-medium">Official name</th>
-                <th className="py-1 pr-3 font-medium">Sepolia mock</th>
-                <th className="py-1 font-medium">Mainnet B20</th>
+        <table className="token-table">
+          <thead className="text-left text-[var(--muted-foreground)]">
+            <tr>
+              <th>Symbol</th>
+              <th>Official name</th>
+              <th>Sepolia mock</th>
+              <th>Mainnet B20</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MOCK_LIST.map((m) => (
+              <tr key={m.symbol}>
+                <td data-label="Symbol" className="font-medium">{m.symbol}</td>
+                <td data-label="Official name" className="token-table-name">{m.name}</td>
+                <td data-label="Sepolia mock" className="num">
+                  <a
+                    className="text-[var(--accent-fg)] hover:underline"
+                    href={`${EXPLORER}/address/${m.sepolia}`}
+                    title={m.sepolia}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {shortAddr(m.sepolia)}
+                  </a>
+                </td>
+                <td data-label="Mainnet B20" className="num">
+                  <a
+                    className="text-[var(--accent-fg)] hover:underline"
+                    href={`${MAINNET_EXPLORER}/address/${m.mainnet}`}
+                    title={m.mainnet}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {shortAddr(m.mainnet)}
+                  </a>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {MOCK_LIST.map((m) => (
-                <tr key={m.symbol} className="border-t border-[var(--border)]">
-                  <td className="py-1.5 pr-3 font-medium">{m.symbol}</td>
-                  <td className="py-1.5 pr-3">{m.name}</td>
-                  <td className="num py-1.5 pr-3 text-xs">{m.sepolia}</td>
-                  <td className="num py-1.5 text-xs">{m.mainnet}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </section>
     </article>
   );

@@ -78,8 +78,8 @@ export function Explore() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <nav className="seg" aria-label="Explore tabs">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <nav className="seg shrink-0" aria-label="Explore tabs">
           {TABS.map((t) => (
             <button key={t.id} type="button" className="seg-item" aria-selected={tab === t.id} onClick={() => patch({ tab: t.id })}>
               {t.label}
