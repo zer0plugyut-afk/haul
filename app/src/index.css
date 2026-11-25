@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-rounded: "Quicksand", "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -56,9 +56,13 @@ html, body, #root { min-height: 100%; }
 body {
   margin: 0;
   font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
   background: var(--background);
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 button, input, textarea, select { font: inherit; }
@@ -90,14 +94,14 @@ a { color: inherit; text-decoration: none; }
   font-weight: 400;
 }
 .label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
 .num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
-.fine { font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
+.fine { font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -113,7 +117,7 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid var(--border);
   background: var(--card);
   padding: 0.25rem 0.6rem;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted-foreground);
 }
 .badge {
@@ -195,8 +199,8 @@ a { color: inherit; text-decoration: none; }
 .side-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow: auto; }
 .side-group {
   margin: 1.15rem 0.7rem 0.35rem;
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -209,7 +213,7 @@ a { color: inherit; text-decoration: none; }
   padding: 0 0.7rem;
   border-radius: 0.7rem;
   color: #3a4458;
-  font-weight: 550;
+  font-weight: 500;
   font-size: 14px;
 }
 .side-link:hover { background: var(--blue-50); color: var(--blue-700); }
@@ -217,17 +221,25 @@ a { color: inherit; text-decoration: none; }
 .tab svg {
   color: #0052FF;
   flex-shrink: 0;
+  display: block;
+}
+svg.lucide {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  stroke-width: 1.75;
+  shape-rendering: geometricPrecision;
 }
 .side-link[aria-current="page"] {
   background: var(--blue-50);
   color: var(--blue-700);
-  font-weight: 650;
+  font-weight: 600;
 }
 .side-foot {
   margin: 0.75rem 0.7rem 0;
   padding-top: 0.85rem;
   border-top: 1px solid var(--border);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--muted-foreground);
 }
@@ -246,7 +258,7 @@ a { color: inherit; text-decoration: none; }
   padding: 0.4rem 0.7rem;
   border-radius: 999px;
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 500;
   color: var(--muted-foreground);
 }
 .app-nav-link[aria-current="page"], .app-nav-link:hover { color: var(--foreground); background: var(--muted); }

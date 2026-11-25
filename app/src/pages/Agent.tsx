@@ -1,4 +1,4 @@
-import { Bot, Gauge, KeyRound, ShieldCheck } from "kubai-icons-react";
+import { Bot, Gauge, KeyRound, ShieldCheck } from "lucide-react";
 
 export function Agent() {
   return (
@@ -14,7 +14,7 @@ export function Agent() {
 
       <section className="card card-pad space-y-4">
         <div className="icon-well">
-          <Bot size={26} variant="color" color="#0052FF" trigger="none" />
+          <Bot size={24} />
         </div>
         <h2 className="text-xl font-semibold tracking-tight">What it would do</h2>
         <p className="leading-relaxed text-[var(--muted-foreground)]">
@@ -31,7 +31,7 @@ export function Agent() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="card card-pad space-y-3">
             <div className="icon-well">
-              <KeyRound size={22} variant="color" color="#0052FF" trigger="none" />
+              <KeyRound size={20} />
             </div>
             <h3 className="font-medium tracking-tight">MPC or a threshold signer</h3>
             <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
@@ -42,7 +42,7 @@ export function Agent() {
           </div>
           <div className="card card-pad space-y-3">
             <div className="icon-well">
-              <ShieldCheck size={22} variant="color" color="#0052FF" trigger="none" />
+              <ShieldCheck size={20} />
             </div>
             <h3 className="font-medium tracking-tight">A smart-wallet session key</h3>
             <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
@@ -61,7 +61,7 @@ export function Agent() {
       <section className="space-y-4">
         <div className="flex items-center gap-3">
           <div className="icon-well">
-            <Gauge size={22} variant="color" color="#0052FF" trigger="none" />
+            <Gauge size={20} />
           </div>
           <h2 className="text-xl font-semibold tracking-tight">Limits you would set</h2>
         </div>

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { parseUnits } from "viem";
 import { useAccount, usePublicClient, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import { ArrowRight, BadgePercent, CircleCheck, CirclePlus, FileText } from "kubai-icons-react";
+import { ArrowRight, BadgePercent, CircleCheck, CirclePlus, FileText } from "lucide-react";
 import { haulAbi, haulFactoryAbi, haulZapperAbi, mockStockAbi } from "../abi";
 import { BacktestView } from "../components/BacktestView";
 import { ConnectButton } from "../components/ConnectButton";
@@ -310,7 +310,7 @@ export function Create() {
           </p>
         </div>
         <button type="button" className="btn btn-ghost shrink-0" onClick={applyDraft}>
-          <FileText size={16} color="#0052FF" trigger="parent" /> Use draft
+          <FileText size={16} /> Use draft
         </button>
       </div>
 
@@ -326,7 +326,7 @@ export function Create() {
               className={`step ${i === step ? "is-on" : ""} ${i < step ? "is-done" : ""}`}
               onClick={() => i <= step && setStep(i)}
             >
-              <span className="step-num">{i < step ? <CircleCheck size={16} variant="color" color="#0052FF" trigger="none" /> : i + 1}</span>
+              <span className="step-num">{i < step ? <CircleCheck size={16} /> : i + 1}</span>
               {label}
             </button>
           </li>
@@ -356,7 +356,7 @@ export function Create() {
                           aria-pressed={on}
                           onClick={() => toggle(m)}
                         >
-                          <StockLogo symbol={m.symbol} size={22} />
+                          <StockLogo symbol={m.symbol} size={20} />
                           <span>
                             <span className="block text-sm font-semibold leading-tight">{m.symbol}</span>
                             <span className="block text-[11px] text-[var(--muted-foreground)]">
@@ -383,7 +383,7 @@ export function Create() {
                     const st = meta(p.symbol);
                     return (
                       <div key={p.symbol} className="flex items-center gap-3 px-3 py-2.5">
-                        <StockLogo symbol={p.symbol} size={28} />
+                        <StockLogo symbol={p.symbol} size={24} />
                         <div className="min-w-0 flex-1">
                           <div className="font-medium leading-tight whitespace-nowrap">{p.symbol}</div>
                           <div className="fine truncate">{st && "name" in st ? st.name : p.symbol}</div>
@@ -411,7 +411,7 @@ export function Create() {
 
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" className="btn btn-primary" disabled={!canAssets} onClick={() => setStep(1)}>
-                Next · Thesis <ArrowRight size={16} trigger="parent" />
+                Next · Thesis <ArrowRight size={16} />
               </button>
             </div>
           </div>
@@ -464,7 +464,7 @@ export function Create() {
           <div>
             <div className="label">Your fee, on buys only</div>
             <div className="mt-3 flex items-end gap-3">
-              <BadgePercent size={28} variant="color" color="#0052FF" trigger="none" />
+              <BadgePercent size={24} />
               <div className="display text-6xl text-[var(--accent-fg)]">{feePct(feeBps)}</div>
             </div>
             <input
@@ -609,7 +609,7 @@ export function Create() {
                 onClick={publish}
               >
                 {isPending || wait.isLoading ? "Confirm in wallet…" : "Publish"}
-                <CirclePlus size={16} variant="color" trigger="parent" />
+                <CirclePlus size={16} />
               </button>
             </div>
           )}
@@ -629,7 +629,7 @@ function Nav({ back, next, nextLabel = "Next" }: { back?: () => void; next?: () 
       )}
       {next && (
         <button type="button" className="btn btn-primary" onClick={next}>
-          {nextLabel} <ArrowRight size={16} trigger="parent" />
+          {nextLabel} <ArrowRight size={16} />
         </button>
       )}
     </div>

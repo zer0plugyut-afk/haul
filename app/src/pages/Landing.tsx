@@ -14,7 +14,7 @@ import {
   Repeat,
   ChartLine,
   UsersRound,
-} from "kubai-icons-react";
+} from "lucide-react";
 import { Logo } from "../components/Logo";
 import { Pour } from "../components/Pour";
 import { HeroChart } from "../components/HeroChart";
@@ -184,7 +184,7 @@ export function Landing() {
               transition={{ delay: 0.18 }}
             >
               <Link to="/create" className="pill-cta inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
-                Start a haul <ArrowRight size={16} trigger="parent" />
+                Start a haul <ArrowRight size={16} />
               </Link>
               <Link to="/explore" className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--foreground)]/15 bg-white px-6 text-sm font-medium hover:bg-[var(--blue-50)]">
                 Explore hauls
@@ -244,7 +244,7 @@ export function Landing() {
                       >
                         <span className="flex items-center gap-3">
                           <span className="icon-well !h-10 !w-10 !rounded-xl">
-                            <item.icon size={20} variant="color" color="#0052FF" trigger="none" />
+                            <item.icon size={20} />
                           </span>
                           <span className="text-lg font-medium tracking-tight">{item.title}</span>
                         </span>
@@ -287,7 +287,7 @@ export function Landing() {
                 className={`feature-cell flex min-h-64 flex-col gap-8 p-6 sm:p-8 ${i < 3 ? "lg:border-r lg:border-[var(--line)]" : ""} ${i % 2 === 0 ? "sm:border-r sm:border-[var(--line)] lg:border-r" : ""}`}
               >
                 <div className="icon-well">
-                  <s.icon size={26} variant="color" trigger="none" />
+                  <s.icon size={24} />
                 </div>
                 <div className="mt-auto">
                   <div className="num mb-2 text-[11px] text-[var(--muted-foreground)]">0{i + 1}</div>
@@ -333,7 +333,7 @@ export function Landing() {
                   {s.icon === "morpho" ? (
                     <img src={morphoMark} alt="" width={26} height={26} />
                   ) : (
-                    <s.icon size={26} variant="color" color="#0052FF" trigger="none" />
+                    <s.icon size={24} />
                   )}
                 </div>
                 <div className="mt-auto">
@@ -364,7 +364,7 @@ export function Landing() {
                 className={`feature-cell flex min-h-56 flex-col gap-8 border-[var(--line)] p-6 sm:p-8 ${i % 2 === 0 ? "sm:border-r" : ""} ${i < 3 ? "lg:border-b" : ""} ${i % 3 !== 2 ? "lg:border-r" : ""}`}
               >
                 <div className="icon-well">
-                  <s.icon size={26} variant="color" trigger="none" />
+                  <s.icon size={24} />
                 </div>
                 <div className="mt-auto">
                   <div className="num mb-2 text-[11px] text-[var(--muted-foreground)]">0{i + 1}</div>
@@ -410,7 +410,7 @@ export function Landing() {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <SectionHead eyebrow="Live on Sepolia" title="Featured hauls." lede="Demo indexes packed from the official B20 list. Same contracts the app uses." />
                 <Link to="/explore" className="frosted mx-5 inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium sm:mx-8">
-                  See all <ArrowRight size={16} trigger="parent" />
+                  See all <ArrowRight size={16} />
                 </Link>
               </div>
               <div className="grid gap-4 px-5 sm:px-8 md:grid-cols-3">
@@ -428,7 +428,7 @@ export function Landing() {
         <section className="grid gap-px bg-[var(--line)] sm:grid-cols-2">
           <Reveal className="feature-cell flex flex-col gap-5 bg-white p-8 sm:p-12">
             <div className="icon-well">
-              <HandCoins size={26} variant="color" trigger="none" />
+              <HandCoins size={24} />
             </div>
             <h3 className="text-section !text-[clamp(1.6rem,3vw,2.25rem)]">Creators earn on the way in.</h3>
             <p className="max-w-md leading-relaxed text-[var(--muted-foreground)]">
@@ -438,7 +438,7 @@ export function Landing() {
           </Reveal>
           <Reveal delay={0.08} className="feature-cell flex flex-col gap-5 bg-white p-8 sm:p-12">
             <div className="icon-well">
-              <PackageCheck size={26} variant="color" trigger="none" />
+              <PackageCheck size={24} />
             </div>
             <h3 className="text-section !text-[clamp(1.6rem,3vw,2.25rem)]">Holders keep the underlying.</h3>
             <p className="max-w-md leading-relaxed text-[var(--muted-foreground)]">
@@ -463,7 +463,7 @@ export function Landing() {
                 className={`feature-cell flex min-h-56 flex-col gap-6 p-6 sm:p-8 ${i < 2 ? "md:border-r md:border-[var(--line)]" : ""}`}
               >
                 <div className="icon-well">
-                  <s.icon size={26} variant="color" trigger="none" />
+                  <s.icon size={24} />
                 </div>
                 <div className="mt-auto">
                   <h3 className="text-xl font-medium tracking-tight">{s.title}</h3>
@@ -516,7 +516,7 @@ export function Landing() {
           <h2 className="text-section mt-3 max-w-2xl">Pour the names you already believe in.</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/create" className="pill-cta inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
-              Start a haul <ArrowRight size={16} trigger="parent" />
+              Start a haul <ArrowRight size={16} />
             </Link>
             <Link to="/explore" className="frosted inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium">
               Explore hauls

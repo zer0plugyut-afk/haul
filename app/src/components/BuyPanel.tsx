@@ -16,7 +16,7 @@ import { friendlyError } from "../lib/errors";
 import { feePct, usd } from "../lib/format";
 import { ConnectButton } from "./ConnectButton";
 import { TxAlert } from "./TxAlert";
-import { Faucet } from "kubai-icons-react";
+import { Droplets } from "lucide-react";
 import { TokenLogo, UsdcLogo } from "./StockLogo";
 
 export function BuyPanel({
@@ -213,7 +213,7 @@ export function BuyPanel({
                       rel="noopener noreferrer"
                       className={`mt-2 inline-flex items-center gap-1.5 font-semibold text-[var(--accent-fg)] hover:underline ${!address || usdcBal === 0n ? "rounded-full bg-white px-3 py-1.5 ring-1 ring-[var(--border)]" : ""}`}
                     >
-                      <Faucet size={16} variant="color" color="#0052FF" trigger="parent" />
+                      <Droplets size={16} />
                       Get test USDC
                     </a>
                     {(!address || usdcBal === 0n) && (

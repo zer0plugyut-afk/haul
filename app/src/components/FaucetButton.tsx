@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { formatUnits } from "viem";
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
-import { Faucet } from "kubai-icons-react";
+import { Droplets } from "lucide-react";
 import { faucetAbi } from "../abi";
 import { MOCK_LIST, mockOf } from "../contracts";
 import { useAddresses } from "../lib/net";
@@ -60,7 +60,7 @@ export function FaucetButton({ className = "" }: { className?: string }) {
     <div className={`card card-pad space-y-3 ${className}`}>
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-fg)]">
-          <Faucet size={22} variant="color" color="#0052FF" trigger="none" />
+          <Droplets size={20} />
         </span>
         <div className="min-w-0">
           <div className="font-semibold">Get test stocks</div>
@@ -101,7 +101,7 @@ export function FaucetButton({ className = "" }: { className?: string }) {
             }
           }}
         >
-          <Faucet size={16} variant="color" color="#0052FF" trigger="parent" />
+          <Droplets size={16} />
           {isPending || wait.isLoading ? "Dripping…" : wait.isSuccess ? "Test tokens received" : locked ? `Available in ${remainLabel}` : "Get test stocks"}
         </button>
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown } from "kubai-icons-react";
+import { ChevronDown } from "lucide-react";
 
 export type SelectOption<T extends string | number> = { value: T; label: string };
 
@@ -50,7 +50,7 @@ export function Select<T extends string | number>({
         onClick={() => setOpen((v) => !v)}
       >
         <span className="truncate">{label}</span>
-        <ChevronDown size={16} color="#0052FF" trigger="parent" className={`shrink-0 transition ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={16} className={`shrink-0 transition ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <ul id={id} role="listbox" className="combo-menu">

@@ -52,7 +52,7 @@ export function HaulCard({
       <div className="space-y-1.5">
         <h3 className="display text-[22px] leading-tight">{haul.name}</h3>
         <p className="line-clamp-2 text-sm leading-relaxed text-[var(--muted-foreground)]">{haul.tagline}</p>
-        <p className="num truncate text-[13px] text-[var(--muted-foreground)]">
+        <p className="num truncate text-sm text-[var(--muted-foreground)]">
           {haul.symbols.join(" · ")} <span className="inline-flex items-center gap-1 text-[var(--muted-foreground)]/80">· by <ProfileAvatar seed={haul.creator.toLowerCase()} name={shortAddr(haul.creator)} size="sm" /> {shortAddr(haul.creator)}</span>
         </p>
       </div>
@@ -72,7 +72,7 @@ export function HaulCard({
         </div>
       </div>
 
-      <div className="num flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-[var(--muted-foreground)]">
+      <div className="num flex flex-wrap gap-x-3 gap-y-1 text-sm text-[var(--muted-foreground)]">
         <span>
           <span className="text-[var(--foreground)]">{haul.nav ? usd(haul.nav) : "…"}</span> NAV
         </span>

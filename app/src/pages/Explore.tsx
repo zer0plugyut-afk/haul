@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { CirclePlus } from "kubai-icons-react";
+import { CirclePlus } from "lucide-react";
 import { HaulCard } from "../components/HaulCard";
 import { feePct } from "../lib/format";
 import { haulTypes } from "../lib/hauls";
@@ -135,7 +135,7 @@ export function Explore() {
               See newest
             </button>
             <Link to="/create" className="btn btn-primary">
-              <CirclePlus size={18} variant="color" color="#0052FF" trigger="parent" /> Make one
+              <CirclePlus size={18} /> Make one
             </Link>
           </div>
         </div>
