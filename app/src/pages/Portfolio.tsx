@@ -8,14 +8,14 @@ import { ConnectButton } from "../components/ConnectButton";
 import { FaucetButton } from "../components/FaucetButton";
 import { HeldHaulCard } from "../components/HeldHaulCard";
 import { TokenLogo } from "../components/StockLogo";
-import { MOCK_LIST, USDC_DECIMALS, mockOf } from "../contracts";
+import { MOCK_LIST, USDC_DECIMALS, mockOf, tokenAddress } from "../contracts";
 import { useAddresses } from "../lib/net";
 import { fetchStocks } from "../lib/api";
 import { usd } from "../lib/format";
 import { computeWeights, priceMap } from "../lib/hauls";
 
 export function Portfolio() {
-  const { factory, usdc } = useAddresses();
+  const { factory, usdc, network } = useAddresses();
   const { address } = useAccount();
   const [tab, setTab] = useState<"hauls" | "tokens">("hauls");
   const stocks = useQuery({ queryKey: ["stocks"], queryFn: fetchStocks, staleTime: 60_000 });
@@ -37,13 +37,14 @@ export function Portfolio() {
     query: { enabled: !!address && hauls.length > 0 },
   });
 
+  const listed = MOCK_LIST.filter((m) => (network === "mainnet" ? true : "sepolia" in m));
   const knownReads = useReadContracts({
     contracts: address
       ? [
-          ...MOCK_LIST.map(
+          ...listed.map(
             (m) =>
               ({
-                address: m.sepolia as `0x${string}`,
+                address: tokenAddress(m, network),
                 abi: mockStockAbi,
                 functionName: "balanceOf",
                 args: [address],
@@ -84,12 +85,13 @@ export function Portfolio() {
     .filter((r) => r.balance > 0n);
 
   const holdings = [
-    ...MOCK_LIST.map((m, i) => {
+    ...listed.map((m, i) => {
       const balance = (knownReads.data?.[i]?.result as bigint) ?? 0n;
       const qty = Number(formatUnits(balance, m.decimals));
+      const address = tokenAddress(m, network);
       return {
-        key: m.sepolia,
-        address: m.sepolia as `0x${string}`,
+        key: address,
+        address,
         symbol: m.symbol,
         name: m.name,
         balance,
@@ -99,7 +101,7 @@ export function Portfolio() {
       };
     }),
     (() => {
-      const balance = (knownReads.data?.[MOCK_LIST.length]?.result as bigint) ?? 0n;
+      const balance = (knownReads.data?.[listed.length]?.result as bigint) ?? 0n;
       const qty = Number(formatUnits(balance, USDC_DECIMALS));
       return {
         key: usdc,

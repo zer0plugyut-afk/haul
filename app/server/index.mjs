@@ -298,7 +298,7 @@ app.use(express.json({ limit: "1mb" }));
 
 // When Coinbase omits nav_price, fill a last close from Yahoo for known underlyings so the UI can still show a price.
 // Labelled nav_source=yahoo — not a Chainlink NAV.
-const YAHOO_UNDERLYINGS = new Set(["AAPL","NVDA","TSLA","MSFT","GOOGL","AMZN","META","MSTR","HOOD","CRCL","INTC","AMD","NFLX","PLTR","ORCL","CRWD","JPM","SOFI","AVGO","XOM"]);
+const YAHOO_UNDERLYINGS = new Set(["AAPL","NVDA","TSLA","MSFT","GOOGL","AMZN","META","MSTR","HOOD","CRCL","INTC","AMD","NFLX","PLTR","ORCL","CRWD","JPM","SOFI","AVGO","XOM","ANET","APP","BMNR","CRM","GTLB","LRCX","QCOM","AMC","DJT","RDDT","CMG","CVNA","LULU","RIVN","JNJ","MRK","UNH","MNST","BAC","PYPL","LUV","RKLB","VRT","MP","VST"]);
 
 async function enrichNav(tokens) {
   const cached = cacheGet("stocks-enriched", 10 * 60 * 1000);

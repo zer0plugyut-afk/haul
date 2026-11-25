@@ -25,7 +25,7 @@ export const USDC_SEPOLIA = "0x036CbD53842c5426634e7929541eC2318f3dCF7e" as cons
 export const USDC_MAINNET = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" as const;
 export const USDC_DECIMALS = 6;
 
-export type MockGroup = "mega" | "semis" | "software" | "crypto" | "energy";
+export type MockGroup = "mega" | "semis" | "software" | "crypto" | "energy" | "consumer" | "health" | "industrial";
 
 export const MOCK_LIST = [
   { symbol: "AAPLc", name: "Apple Inc.", decimals: 8 as const, sepolia: "0x87b8476C6CA3C4FFB41cd302758499b9b80a717b", mainnet: "0xb200000000000000000000C2e324d24d7eEcd1fb", underlying: "AAPL", group: "mega" },
@@ -48,16 +48,42 @@ export const MOCK_LIST = [
   { symbol: "CRWDc", name: "CrowdStrike Holdings, Inc.", decimals: 8 as const, sepolia: "0xbce9DF6F19DDD1F29a193BF0034B6f2dD9a6eB20", mainnet: "0xb200000000000000000000A0dE75786C9f8fC58c", underlying: "CRWD", group: "software" },
   { symbol: "JPMc", name: "JPMorgan Chase & Co.", decimals: 8 as const, sepolia: "0x5b2d0Fbc2E04647344f07f089329233b25816E9d", mainnet: "0xB200000000000000000000FDe956536A25725156", underlying: "JPM", group: "energy" },
   { symbol: "XOMc", name: "ExxonMobil Holdings Corporation", decimals: 8 as const, sepolia: "0xA4D366c5E9467c366dF9bABF3d9EA92A856DBDED", mainnet: "0xb20000000000000000000065F7d0D6aac5fD4Bfd", underlying: "XOM", group: "energy" },
+  { symbol: "ANETc", name: "Arista Networks, Inc.", decimals: 8 as const, mainnet: "0xB200000000000000000000E71D4E45D1421251cb", underlying: "ANET", group: "software" },
+  { symbol: "ANTc", name: "Anthropic, PBC", decimals: 8 as const, mainnet: "0xb20000000000000000000016e38FD364d271Ba28", underlying: "ANT", group: "software" },
+  { symbol: "APPc", name: "AppLovin Corporation", decimals: 8 as const, mainnet: "0xb20000000000000000000006f910a0e7BBD3c168", underlying: "APP", group: "software" },
+  { symbol: "BMNRc", name: "BitMine Immersion Technologies, Inc.", decimals: 8 as const, mainnet: "0xB200000000000000000000eA2df44A307CaB279C", underlying: "BMNR", group: "crypto" },
+  { symbol: "CRMc", name: "Salesforce, Inc.", decimals: 8 as const, mainnet: "0xB2000000000000000000006432a3a7991e718DBB", underlying: "CRM", group: "software" },
+  { symbol: "GTLBc", name: "GitLab Inc.", decimals: 8 as const, mainnet: "0xb200000000000000000000df14B76C292A32982d", underlying: "GTLB", group: "software" },
+  { symbol: "LRCXc", name: "Lam Research Corporation", decimals: 8 as const, mainnet: "0xB20000000000000000000034975347FF1848AAb9", underlying: "LRCX", group: "semis" },
+  { symbol: "QCOMc", name: "Qualcomm Incorporated", decimals: 8 as const, mainnet: "0xB2000000000000000000005672D78eFF30D24665", underlying: "QCOM", group: "semis" },
+  { symbol: "AMCc", name: "AMC Entertainment Holdings, Inc.", decimals: 8 as const, mainnet: "0xB200000000000000000000CD7e6b8042cb7c2BB5", underlying: "AMC", group: "consumer" },
+  { symbol: "DJTc", name: "Trump Media & Technology Group Corp.", decimals: 8 as const, mainnet: "0xb200000000000000000000428E3a3eebBb20692B", underlying: "DJT", group: "software" },
+  { symbol: "RDDTc", name: "Reddit, Inc.", decimals: 8 as const, mainnet: "0xb20000000000000000000066242d4067724cB7A1", underlying: "RDDT", group: "software" },
+  { symbol: "CMGc", name: "Chipotle Mexican Grill, Inc.", decimals: 8 as const, mainnet: "0xB200000000000000000000E4A60215E10D6D8c2b", underlying: "CMG", group: "consumer" },
+  { symbol: "CVNAc", name: "Carvana Co.", decimals: 8 as const, mainnet: "0xb200000000000000000000Ffb10718f880A48274", underlying: "CVNA", group: "consumer" },
+  { symbol: "LULUc", name: "lululemon athletica inc.", decimals: 8 as const, mainnet: "0xB200000000000000000000989dc22D3656717734", underlying: "LULU", group: "consumer" },
+  { symbol: "RIVNc", name: "Rivian Automotive, Inc.", decimals: 8 as const, mainnet: "0xB2000000000000000000003e4249C65bd6c037d9", underlying: "RIVN", group: "energy" },
+  { symbol: "JNJc", name: "Johnson & Johnson", decimals: 8 as const, mainnet: "0xb20000000000000000000090658e3f9b29E2f5C2", underlying: "JNJ", group: "health" },
+  { symbol: "MRKc", name: "Merck & Co., Inc.", decimals: 8 as const, mainnet: "0xb200000000000000000000241fe94fe97FcBf034", underlying: "MRK", group: "health" },
+  { symbol: "UNHc", name: "UnitedHealth Group Incorporated", decimals: 8 as const, mainnet: "0xb200000000000000000000c367d37d07150182A2", underlying: "UNH", group: "health" },
+  { symbol: "MNSTc", name: "Monster Beverage Corporation", decimals: 8 as const, mainnet: "0xb2000000000000000000005BCdE0a6926919FEF9", underlying: "MNST", group: "consumer" },
+  { symbol: "BACc", name: "Bank of America Corporation", decimals: 8 as const, mainnet: "0xB200000000000000000000E3e784CDF88Df2959d", underlying: "BAC", group: "energy" },
+  { symbol: "PYPLc", name: "PayPal Holdings, Inc.", decimals: 8 as const, mainnet: "0xb200000000000000000000450ad3abE5d4846c6E", underlying: "PYPL", group: "crypto" },
+  { symbol: "LUVc", name: "Southwest Airlines Company", decimals: 8 as const, mainnet: "0xb200000000000000000000d5c0393796E92FCAB0", underlying: "LUV", group: "industrial" },
+  { symbol: "RKLBc", name: "Rocket Lab Corporation", decimals: 8 as const, mainnet: "0xb200000000000000000000e8E50CBbb9a3861a3C", underlying: "RKLB", group: "industrial" },
+  { symbol: "VRTc", name: "Vertiv Holdings Co", decimals: 8 as const, mainnet: "0xB200000000000000000000b2E8dBA585B1ffB158", underlying: "VRT", group: "industrial" },
+  { symbol: "MPc", name: "MP Materials Corp.", decimals: 8 as const, mainnet: "0xB2000000000000000000003958003d801724F9d3", underlying: "MP", group: "industrial" },
+  { symbol: "VSTc", name: "Vistra Corp.", decimals: 8 as const, mainnet: "0xB20000000000000000000079DC24fe2FBD09110f", underlying: "VST", group: "energy" },
 ] as const;
 
-export type MockToken = (typeof MOCK_LIST)[number];
-export type MockSymbol = MockToken["symbol"];
+export type MockSymbol = (typeof MOCK_LIST)[number]["symbol"];
+export type MockToken = Omit<(typeof MOCK_LIST)[number], "sepolia"> & { sepolia?: `0x${string}` };
 
 export const MOCKS = Object.fromEntries(MOCK_LIST.map((m) => [m.symbol, m])) as unknown as Record<MockSymbol, MockToken>;
 export const MOCK_SYMBOLS = MOCK_LIST.map((m) => m.symbol) as MockSymbol[];
 
 export const MOCK_BY_SEPOLIA: Record<string, MockToken> = Object.fromEntries(
-  MOCK_LIST.map((m) => [m.sepolia.toLowerCase(), m]),
+  MOCK_LIST.filter((m): m is typeof m & { sepolia: `0x${string}` } => "sepolia" in m).map((m) => [m.sepolia.toLowerCase(), m]),
 );
 
 export const MOCK_BY_MAINNET: Record<string, MockToken> = Object.fromEntries(
@@ -72,6 +98,9 @@ export const ASSET_GROUPS: { id: MockGroup; label: string }[] = [
   { id: "software", label: "Software" },
   { id: "crypto", label: "Crypto & brokers" },
   { id: "energy", label: "Auto, energy & finance" },
+  { id: "consumer", label: "Consumer" },
+  { id: "health", label: "Health care" },
+  { id: "industrial", label: "Industrials" },
 ];
 
 export const PLATFORM_FEE_BPS = 25;
@@ -91,8 +120,16 @@ export function mockOf(addr?: string): MockToken | undefined {
 }
 
 export function tokenAddress(token: MockToken, network: "testnet" | "mainnet"): `0x${string}` {
-  return (network === "mainnet" ? token.mainnet : token.sepolia) as `0x${string}`;
+  const addr = network === "mainnet" ? token.mainnet : token.sepolia;
+  if (!addr) throw new Error(`${token.symbol} is mainnet-only`);
+  return addr as `0x${string}`;
 }
+
+/** Slipstream USDC pools the AerodromeDex adapter can use. Not yet set on the live dex. */
+export const MAINNET_USDC_POOLS = {
+  RDDTc: "0x40FbDd107d0582763FE42d4371D059B5eb48be87",
+  PYPLc: "0x0A63679f5F15AEE25EAeE62Ca299D6802Ff163C0",
+} as const satisfies Partial<Record<MockSymbol, `0x${string}`>>;
 
 export type NetworkPack = {
   network: "testnet" | "mainnet";

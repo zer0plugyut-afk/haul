@@ -70,15 +70,19 @@ export function Docs() {
                 <td data-label="Symbol" className="font-medium">{m.symbol}</td>
                 <td data-label="Official name" className="token-table-name">{m.name}</td>
                 <td data-label="Sepolia mock" className="num">
-                  <a
-                    className="text-[var(--accent-fg)] hover:underline"
-                    href={`${EXPLORER}/address/${m.sepolia}`}
-                    title={m.sepolia}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {shortAddr(m.sepolia)}
-                  </a>
+                  {"sepolia" in m && m.sepolia ? (
+                    <a
+                      className="text-[var(--accent-fg)] hover:underline"
+                      href={`${EXPLORER}/address/${m.sepolia}`}
+                      title={m.sepolia}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {shortAddr(m.sepolia)}
+                    </a>
+                  ) : (
+                    "—"
+                  )}
                 </td>
                 <td data-label="Mainnet B20" className="num">
                   <a

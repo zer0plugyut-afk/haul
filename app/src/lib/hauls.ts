@@ -42,9 +42,9 @@ export function computeWeights(tokens: `0x${string}`[], units: bigint[], priceOf
 
 export function haulTypes(symbols: string[]): Set<string> {
   const types = new Set<string>(["stocks"]);
-  const crypto = new Set(["MSTRc", "CRCLc", "HOODc", "SOFIc"]);
-  const energy = new Set(["XOMc", "TSLAc"]);
-  const tech = new Set(["AAPLc","NVDAc","MSFTc","GOOGLc","AMZNc","METAc","NFLXc","AMDc","AVGOc","INTCc","ORCLc","PLTRc","CRWDc"]);
+  const crypto = new Set(["MSTRc", "CRCLc", "HOODc", "SOFIc", "BMNRc", "PYPLc"]);
+  const energy = new Set(["XOMc", "TSLAc", "RIVNc", "VSTc"]);
+  const tech = new Set(["AAPLc","NVDAc","MSFTc","GOOGLc","AMZNc","METAc","NFLXc","AMDc","AVGOc","INTCc","ORCLc","PLTRc","CRWDc","ANETc","ANTc","APPc","CRMc","GTLBc","LRCXc","QCOMc","RDDTc","DJTc"]);
   if (symbols.some((s) => crypto.has(s))) types.add("crypto");
   if (symbols.some((s) => energy.has(s))) types.add("energy");
   if (symbols.some((s) => tech.has(s))) types.add("tech");

@@ -34,7 +34,7 @@ export function FaucetButton({ className = "" }: { className?: string }) {
 
   const dripAmount = (amountQ.data as bigint | undefined) ?? DEFAULT_DRIP;
   const cooldown = Number((coolQ.data as bigint | undefined) ?? BigInt(DEFAULT_COOLDOWN));
-  const tokens = ((listQ.data as `0x${string}`[] | undefined) ?? MOCK_LIST.map((m) => m.sepolia as `0x${string}`));
+  const tokens = ((listQ.data as `0x${string}`[] | undefined) ?? MOCK_LIST.filter((m): m is typeof m & { sepolia: `0x${string}` } => "sepolia" in m).map((m) => m.sepolia));
   const last = Number((lastQ.data as bigint | undefined) ?? 0n);
   const readyAt = last && cooldown ? last + cooldown : 0;
   const now = Math.floor(Date.now() / 1000);

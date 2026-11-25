@@ -124,7 +124,7 @@ export function Create() {
 
   const totalW = picks.reduce((s, p) => s + p.weight, 0);
   const canAssets = picks.length >= 2 && picks.length <= 6 && totalW === 100;
-  const catalog = MOCK_LIST;
+  const catalog = network === "mainnet" ? MOCK_LIST : MOCK_LIST.filter((m) => "sepolia" in m);
 
   const textErrors = useMemo(() => {
     const e: string[] = [];
